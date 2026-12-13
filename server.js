@@ -23,7 +23,7 @@ try {
 
 const jwt = require('jsonwebtoken');
 const db = require('./db');
-const { sendVerifyCode, sendResetEmail, detectDevice, isEmailConfigured } = require('./email');
+const { sendVerifyCode, sendResetEmail, detectDevice, isEmailConfigured, getEmailStatus } = require('./email');
 
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 if (!process.env.JWT_SECRET) {
@@ -395,6 +395,7 @@ app.get('/api/health', (req, res) => {
     db: db.isEnabled(),
     email: isEmailConfigured(),
     emailFrom: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+    emailLastSend: getEmailStatus().lastSend,
     uptimeSec: Math.round(process.uptime()),
     rooms: Object.keys(rooms).length
   });
