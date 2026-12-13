@@ -44,6 +44,12 @@
   </div>
 
   <div id="dash" style="display:none;">
+    <div id="dbWarn" style="display:none;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #6b2a2a;background:#1a0f0f;color:#ff9d9d;font-size:13px;line-height:1.5;">
+      ⚠️ База данных не подключена — аккаунты хранятся в оперативной памяти и исчезнут после рестарта. Проверь <code>DATABASE_URL</code> в Environment.
+    </div>
+    <div id="emailWarn" style="display:none;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #3a2a10;background:#1a1206;color:#ffb86b;font-size:13px;line-height:1.5;">
+      ⚠️ Почта не настроена (<code>EMAIL_API_KEY</code> / домен отправителя в Resend) — коды регистрации и сброса пароля не отправляются.
+    </div>
     <h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;">Обзор</h2>
     <div class="stat-grid">
       <div class="stat"><b id="sRooms">—</b><span>Комнат</span></div>
@@ -145,6 +151,8 @@ async function refresh(){
     $('#sRooms').textContent=s.rooms;
     $('#sOnline').textContent=s.online;
     $('#sMsgs').textContent=s.messages;
+    const dbWarn=$('#dbWarn'); if(dbWarn) dbWarn.style.display = s.dbUsers ? 'none' : 'block';
+    const emailWarn=$('#emailWarn'); if(emailWarn) emailWarn.style.display = s.emailConfigured === false ? 'block' : 'none';
     // rooms
     const rb=$('#roomsBody');
     if(s.roomList.length===0) rb.innerHTML='<tr><td colspan="5" style="color:#6a6a6a;text-align:center;padding:14px;">Нет комнат</td></tr>';
@@ -175,7 +183,12 @@ async function refresh(){
 async function refreshAccounts(){
   try{
     const r=await fetch('/api/admin/accounts',{headers:{Authorization:'Bearer '+token}});
-    if(!r.ok) return;
+    if(!r.ok){
+      const j=await r.json().catch(()=>({}));
+      const ab=$('#accountsBody');
+      if(ab) ab.innerHTML=`<tr><td colspan="5" style="color:#ff8a8a;text-align:center;padding:14px;">Не удалось загрузить аккаунты: ${esc(j.error||('HTTP '+r.status))}</td></tr>`;
+      return;
+    }
     const data=await r.json();
     const ab=$('#accountsBody');
     const ac=$('#accCount');

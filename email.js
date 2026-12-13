@@ -79,4 +79,6 @@ async function sendResetEmail(email, code, username) {
   });
 }
 
-module.exports = { sendVerifyCode, sendResetEmail, detectDevice };
+function isEmailConfigured() { return !!RESEND_API_KEY; }
+
+module.exports = { sendVerifyCode, sendResetEmail, detectDevice, isEmailConfigured };

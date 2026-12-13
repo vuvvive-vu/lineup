@@ -4,13 +4,30 @@ const WebSocket = require('ws');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+
+// Локальный .env (в проде переменные задаёт хостинг). Без внешних зависимостей.
+// Важно: читаем до require('./db'), require('./email') и остальных — они читают env при загрузке.
+try {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+      if (!m) continue;
+      let val = m[2].trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+      if (process.env[m[1]] === undefined) process.env[m[1]] = val;
+    }
+    console.log('[ENV] загружен .env');
+  }
+} catch (e) { console.warn('[ENV] не удалось прочитать .env:', e.message); }
+
 const jwt = require('jsonwebtoken');
 const db = require('./db');
-const { sendVerifyCode, sendResetEmail, detectDevice } = require('./email');
+const { sendVerifyCode, sendResetEmail, detectDevice, isEmailConfigured } = require('./email');
 
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 if (!process.env.JWT_SECRET) {
-  console.warn('⚠️  JWT_SECRET не установлен, используется временный ключ (токены будут невалидны после рестарта)');
+  console.warn('⚠️  JWT_SECRET не установлен — используется временный ключ: после рестарта все пользователи будут разлогинены. Задай JWT_SECRET в Environment.');
 }
 const JWT_EXPIRES = '30d';
 
@@ -107,18 +124,29 @@ const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 3000;
 
+// За прокси (Render и др.) — иначе req.ip = IP прокси и rate-limit общий для всех.
+app.set('trust proxy', 1);
+
 const allowedOrigins = process.env.ALLOWED_ORIGINS
-  ? process.env.ALLOWED_ORIGINS.split(',')
+  ? process.env.ALLOWED_ORIGINS.split(',').map(s => s.trim()).filter(Boolean)
   : ['http://localhost:3000', 'http://localhost:5173'];
+
+// Автоматически разрешаем свой домен (Render задаёт RENDER_EXTERNAL_URL, SITE_URL — вручную).
+for (const extra of [process.env.SITE_URL, process.env.RENDER_EXTERNAL_URL]) {
+  if (!extra) continue;
+  try {
+    const o = new URL(extra).origin;
+    if (!allowedOrigins.includes(o)) allowedOrigins.push(o);
+  } catch {}
+}
 
 app.use(require('cors')({
   origin: (origin, callback) => {
+    // Same-origin запросы CORS-заголовков не требуют — их нельзя блокировать.
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
+    // Неизвестный origin: не роняем запрос ошибкой, просто не отдаём CORS-заголовки.
+    callback(null, false);
   },
   credentials: true
 }));
@@ -165,7 +193,7 @@ let rooms = loadJson(ROOMS_FILE, {});
 const ephemeralUsers = new Map();
 const ephemeralEmailUsers = new Map();
 
-db.initDb().catch(e => console.error('DB init error:', e.message));
+const dbInitPromise = db.initDb().catch(e => console.error('DB init error:', e.message));
 
 function makeToken(accountId) {
   return jwt.sign({ id: accountId }, JWT_SECRET, { expiresIn: JWT_EXPIRES });
@@ -226,6 +254,7 @@ function onlineStatus(userId, dbLastSeen) {
 }
 
 const rateLimit = new Map();
+const verifyResendAt = new Map(); // throttle повторной отправки кода при входе
 function checkRateLimit(ip, max = 10, windowMs = 60000) {
   const now = Date.now();
   const entry = rateLimit.get(ip);
@@ -240,6 +269,9 @@ setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rateLimit) {
     if (now > entry.resetAt) rateLimit.delete(ip);
+  }
+  for (const [email, ts] of verifyResendAt) {
+    if (now - ts > 10 * 60000) verifyResendAt.delete(email);
   }
 }, 60000);
 
@@ -356,6 +388,18 @@ function isAdmin(req) {
 
 // --- Public API ---
 
+// Диагностика: что реально подключено на этом инстансе.
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    db: db.isEnabled(),
+    email: isEmailConfigured(),
+    emailFrom: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+    uptimeSec: Math.round(process.uptime()),
+    rooms: Object.keys(rooms).length
+  });
+});
+
 app.post('/api/auth', async (req, res) => {
   try {
     let { displayName, username, avatar, bio } = req.body;
@@ -455,9 +499,10 @@ app.post('/api/auth/register-email', async (req, res) => {
       await db.setVerifyToken(user.id, code);
       const device = detectDevice(req.headers['user-agent']);
       const emailSent = await sendVerifyCode(email, code, displayName, device);
+      if (!emailSent) console.warn(`[AUTH] ❌ Письмо не отправлено. Код подтверждения для ${email}: ${code}`);
       const token = makeToken(user.id);
       const st = getBadgeState(user);
-      return res.json({ token, displayName: user.display_name, username: user.username, avatar: user.avatar || '', bio: user.bio || '', email, emailVerified: false, codeSent: emailSent, ...st, isCreator: !!st.activeBadge });
+      return res.json({ token, displayName: user.display_name, username: user.username, avatar: user.avatar || '', bio: user.bio || '', email, emailVerified: false, codeSent: emailSent, emailConfigured: isEmailConfigured(), ...st, isCreator: !!st.activeBadge });
     }
 
     if (ephemeralEmailUsers.has(email)) return res.status(400).json({ error: 'Email уже зарегистрирован' });
@@ -465,9 +510,11 @@ app.post('/api/auth/register-email', async (req, res) => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const passwordHash = await bcrypt.hash(password, 10);
     ephemeralEmailUsers.set(email, { id, displayName, username, email, passwordHash, avatar: '', bio: '', emailVerified: false, verifyCode: code });
-    console.log(`[AUTH] Код для ${email}: ${code}`);
+    const deviceMem = detectDevice(req.headers['user-agent']);
+    const emailSentMem = await sendVerifyCode(email, code, displayName, deviceMem);
+    if (!emailSentMem) console.warn(`[AUTH] ❌ Письмо не отправлено. Код подтверждения для ${email}: ${code}`);
     const token = makeToken(id);
-    res.json({ token, displayName, username, avatar: '', bio: '', email, emailVerified: false, codeSent: false });
+    res.json({ token, displayName, username, avatar: '', bio: '', email, emailVerified: false, codeSent: emailSentMem, emailConfigured: isEmailConfigured() });
   } catch (e) {
     console.error('Register error:', e);
     res.status(500).json({ error: 'Ошибка регистрации' });
@@ -488,7 +535,22 @@ app.post('/api/auth/login-email', async (req, res) => {
       if (!user) return res.status(401).json({ error: 'Неверный email или пароль' });
       const token = makeToken(user.id);
       const st = getBadgeState(user);
-      return res.json({ token, displayName: user.display_name, username: user.username, avatar: user.avatar || '', bio: user.bio || '', email: user.email, emailVerified: user.email_verified, ...st, isCreator: !!st.activeBadge });
+      // Неподтверждённый аккаунт (например, письмо не дошло) — повторно шлём код,
+      // иначе из такого аккаунта невозможно выбраться. Троттлинг 60 с на email.
+      let codeSent;
+      if (!user.email_verified) {
+        const last = verifyResendAt.get(email) || 0;
+        if (Date.now() - last > 60000) {
+          try {
+            const code = genCode();
+            await db.setVerifyToken(user.id, code);
+            codeSent = await sendVerifyCode(email, code, user.display_name || user.username, detectDevice(req.headers['user-agent']));
+            if (!codeSent) console.warn(`[AUTH] ❌ Письмо не отправлено. Код подтверждения для ${email}: ${code}`);
+            verifyResendAt.set(email, Date.now());
+          } catch (e) { console.error('resend verify code error:', e.message); }
+        }
+      }
+      return res.json({ token, displayName: user.display_name, username: user.username, avatar: user.avatar || '', bio: user.bio || '', email: user.email, emailVerified: user.email_verified, codeSent, emailConfigured: isEmailConfigured(), ...st, isCreator: !!st.activeBadge });
     }
 
     const user = ephemeralEmailUsers.get(email);
@@ -497,7 +559,20 @@ app.post('/api/auth/login-email', async (req, res) => {
     if (!ok) return res.status(401).json({ error: 'Неверный email или пароль' });
     const token = makeToken(user.id);
     const st2 = getBadgeState(user);
-    res.json({ token, displayName: user.displayName, username: user.username, avatar: user.avatar, bio: user.bio, email: user.email, emailVerified: user.emailVerified, ...st2, isCreator: !!st2.activeBadge });
+    let codeSentMem;
+    if (!user.emailVerified) {
+      const last = verifyResendAt.get(email) || 0;
+      if (Date.now() - last > 60000) {
+        try {
+          const code = genCode();
+          user.verifyCode = code;
+          codeSentMem = await sendVerifyCode(email, code, user.displayName || user.username, detectDevice(req.headers['user-agent']));
+          if (!codeSentMem) console.warn(`[AUTH] ❌ Письмо не отправлено. Код подтверждения для ${email}: ${code}`);
+          verifyResendAt.set(email, Date.now());
+        } catch (e) { console.error('resend verify code error:', e.message); }
+      }
+    }
+    res.json({ token, displayName: user.displayName, username: user.username, avatar: user.avatar, bio: user.bio, email: user.email, emailVerified: user.emailVerified, codeSent: codeSentMem, emailConfigured: isEmailConfigured(), ...st2, isCreator: !!st2.activeBadge });
   } catch (e) {
     console.error('Login error:', e);
     res.status(500).json({ error: 'Ошибка входа' });
@@ -553,18 +628,20 @@ app.post('/api/auth/forgot', async (req, res) => {
       if (user) {
         const expires = new Date(Date.now() + 3600000);
         await db.pool.query('UPDATE users SET reset_token=$1, reset_expires=$2 WHERE id=$3', [code, expires, user.id]);
-        await sendResetEmail(email, code, user.username);
+        const sent = await sendResetEmail(email, code, user.username);
+        if (!sent) console.warn(`[AUTH] ❌ Письмо сброса не отправлено. Код для ${email}: ${code}`);
       }
-      return res.json({ ok: true, message: 'Если аккаунт с таким email существует, код отправлен' });
+      return res.json({ ok: true, emailConfigured: isEmailConfigured(), message: 'Если аккаунт с таким email существует, код отправлен' });
     }
 
     const user = ephemeralEmailUsers.get(email);
     if (user) {
       user.resetCode = code;
       user.resetExpires = Date.now() + 3600000;
-      await sendResetEmail(email, code, user.username);
+      const sent = await sendResetEmail(email, code, user.username);
+      if (!sent) console.warn(`[AUTH] ❌ Письмо сброса не отправлено. Код для ${email}: ${code}`);
     }
-    res.json({ ok: true, message: 'Если аккаунт с таким email существует, код отправлен' });
+    res.json({ ok: true, emailConfigured: isEmailConfigured(), message: 'Если аккаунт с таким email существует, код отправлен' });
   } catch (e) {
     console.error('Forgot error:', e);
     res.status(500).json({ error: 'Ошибка' });
@@ -1236,7 +1313,7 @@ app.get('/api/admin/stats', (req, res) => {
   for (const [code, set] of roomClients.entries()) {
     for (const c of set) userList.push({ username: c.username, code });
   }
-  res.json({ rooms: Object.keys(rooms).length, online, messages, dbUsers: db.isEnabled(), roomList, userList });
+  res.json({ rooms: Object.keys(rooms).length, online, messages, dbUsers: db.isEnabled(), emailConfigured: isEmailConfigured(), roomList, userList });
 });
 
 app.post('/api/admin/broadcast', (req, res) => {
@@ -1300,15 +1377,20 @@ app.post('/api/admin/users/:username/kick', (req, res) => {
 
 app.get('/api/admin/accounts', async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-  const accounts = [];
-  if (db.isEnabled()) {
-    const users = await db.getAllUsers();
-    return res.json({ accounts: users.map(u => ({ id: u.id, username: u.username, avatar: u.avatar || '😎', bio: u.bio || '', ...getBadgeState(u), created: u.created_at })) });
+  try {
+    if (db.isEnabled()) {
+      const users = await db.getAllUsers();
+      return res.json({ db: true, accounts: users.map(u => ({ id: u.id, username: u.username, avatar: u.avatar || '😎', bio: u.bio || '', ...getBadgeState(u), created: u.created_at })) });
+    }
+    const accounts = [];
+    for (const [id, u] of ephemeralEmailUsers) {
+      accounts.push({ id, username: u.username || id, avatar: u.avatar || '😎', bio: u.bio || '', ...getBadgeState(u), created: null });
+    }
+    res.json({ db: false, accounts });
+  } catch (e) {
+    console.error('admin accounts error:', e.message);
+    res.status(500).json({ error: 'Не удалось загрузить аккаунты: ' + e.message, db: db.isEnabled(), accounts: [] });
   }
-  for (const [id, u] of ephemeralEmailUsers) {
-    accounts.push({ id, username: u.username || id, avatar: u.avatar || '😎', bio: u.bio || '', ...getBadgeState(u), created: null });
-  }
-  res.json({ accounts });
 });
 
 app.put('/api/admin/accounts/:id/badge', async (req, res) => {
@@ -1597,11 +1679,16 @@ function broadcast(code, payload, exclude) {
   }
 }
 
-if (db.isEnabled()) {
-  setTimeout(resolveCreatorId, 3000);
-}
-
-server.listen(PORT, async () => {
-  console.log(`togetherly running on http://localhost:${PORT}`);
-  setTimeout(resolveCreatorId, 1500);
-});
+(async () => {
+  // Ждём подключения к БД, чтобы первые запросы не улетели в режим памяти.
+  await dbInitPromise;
+  if (!db.isEnabled()) {
+    console.warn('⚠️  Режим памяти: аккаунты и друзья НЕ сохраняются между рестартами. Проверь DATABASE_URL.');
+  }
+  server.listen(PORT, () => {
+    console.log(`togetherly running on http://localhost:${PORT}`);
+    console.log(`DB: ${db.isEnabled() ? 'подключена' : '❌ режим памяти'}`);
+    console.log(`EMAIL: ${isEmailConfigured() ? 'ключ задан' : '❌ EMAIL_API_KEY не задан'}; from: ${process.env.EMAIL_FROM || 'onboarding@resend.dev'}`);
+    setTimeout(resolveCreatorId, 500);
+  });
+})();

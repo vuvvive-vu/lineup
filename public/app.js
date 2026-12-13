@@ -422,6 +422,16 @@ if(authBtnEl){
           if(regUsernameField) regUsernameField.style.display='none';
           document.getElementById('authError').style.display='none';
           authSuccessEl.style.display='';
+          const successP = authSuccessEl.querySelector('p');
+          if (successP) {
+            if (j.codeSent === false) {
+              successP.textContent = 'Письмо не отправлено: почта на сервере не настроена или отправитель не подтверждён. Админ может взять код из логов сервера (Render → Logs → «Код подтверждения»).';
+              successP.style.color = '#ffb86b';
+            } else {
+              successP.textContent = 'Проверьте почту — мы отправили код подтверждения.';
+              successP.style.color = '';
+            }
+          }
         } else {
           setToken(j.token,j.displayName||displayName,j.username,j.avatar,j.bio, j.badge || (j.isCreator ? 'founder' : null));
           localStorage.setItem('rave_email', j.email||email);
@@ -443,6 +453,16 @@ if(authBtnEl){
           forgotLink.style.display='none';
           document.getElementById('authError').style.display='none';
           authSuccessEl.style.display='';
+          const successP2 = authSuccessEl.querySelector('p');
+          if (successP2) {
+            if (j.codeSent === false) {
+              successP2.textContent = 'Письмо не отправлено: почта на сервере не настроена или отправитель не подтверждён. Админ может взять код из логов сервера (Render → Logs → «Код подтверждения»).';
+              successP2.style.color = '#ffb86b';
+            } else {
+              successP2.textContent = 'Проверьте почту — мы отправили код подтверждения.';
+              successP2.style.color = '';
+            }
+          }
         } else {
           setToken(j.token,j.displayName||j.username,j.username,j.avatar,j.bio, j.badge || (j.isCreator ? 'founder' : null));
           localStorage.setItem('rave_email', j.email||email);
@@ -463,10 +483,21 @@ if(forgotBtnEl){
     if(!email) return showError(authError,'Введите email');
     forgotBtnEl.disabled=true;
     try{
-      await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||('Ошибка '+r.status));
       forgotForm.style.display='none';
       document.getElementById('resetForm').style.display='';
       document.getElementById('resetEmail').value=email;
+      const warn=document.getElementById('resetEmailWarn');
+      if(warn){
+        if(j.emailConfigured===false){
+          warn.textContent='Почта на сервере не настроена — код не отправлен. Админ может взять его из логов сервера (Render → Logs).';
+          warn.style.display='block';
+        } else {
+          warn.style.display='none';
+        }
+      }
     }catch(e){ showError(authError,e.message); }
     finally{ forgotBtnEl.disabled=false; }
   };

@@ -12,6 +12,10 @@ services:
         fromDatabase:
           name: lineup-db
           property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
       - key: EMAIL_API_KEY
         sync: false
       - key: VK_SERVICE_TOKEN
@@ -20,7 +24,9 @@ services:
         value: noreply@togetherly.online
       - key: SITE_URL
         sync: false
-    healthCheckPath: /
+      - key: ALLOWED_ORIGINS
+        sync: false
+    healthCheckPath: /api/health
 
 databases:
   - name: lineup-db
