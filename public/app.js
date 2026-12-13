@@ -274,12 +274,9 @@ function showLobby(displayName, avatar){
   const avaHtml = isPhoto(avatar) ? `<img src="${avatar}" alt="ava">` : letterFor(nameForLetter);
   const avaCls = isPhoto(avatar) ? ' has-photo letter-avatar' : ' letter-avatar';
   const bg = isPhoto(avatar) ? '' : ` style="background:${avatarBg(nameForLetter)};color:#fff;"`;
-  const isGuestUser = localStorage.getItem('rave_isGuest') === '1' || !localStorage.getItem('rave_email');
-  const friendsBtn = isGuestUser ? '' : `<button class="btn-ghost" id="friendsBtnNav" title="Друзья" aria-label="Друзья" style="position:relative;"><img src="/assets/person.svg" alt="" /></button>`;
-  navRight.innerHTML = `${friendsBtn}<button class="avatar-btn${avaCls}" id="profileBtn" title="Профиль"${bg}>${avaHtml}</button><button class="btn-ghost" id="logoutBtn">Выйти</button>`;
+  navRight.innerHTML = `<button class="avatar-btn${avaCls}" id="profileBtn" title="Профиль"${bg}>${avaHtml}</button><button class="btn-ghost" id="logoutBtn">Выйти</button>`;
   $('#logoutBtn').onclick = logout;
   $('#profileBtn').onclick = openProfile;
-  if(typeof bindFriendsNav === 'function') bindFriendsNav();
   applyTranslations();
 }
 
