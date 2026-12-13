@@ -1,0 +1,878 @@
+/* ============================================================
+   CHRISTMAS THEME — превью
+   Полностью автономный файл: подключается после style.css.
+   Выключить: убрать <link> и <script> из HTML или открыть ?xmas=off
+   Всё оформление завязано на html.xmas, базовые стили не тронуты.
+   ============================================================ */
+
+/* рождественский акцидентный шрифт (self-hosted, без внешних запросов) */
+@font-face {
+  font-family: 'Xmas Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/YesevaOne-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Xmas Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/YesevaOne-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* рукописный шрифт для новогоднего письма */
+@font-face {
+  font-family: 'Xmas Hand';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Caveat-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Xmas Hand';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Caveat-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+html.xmas {
+  --bg: #2b060d;
+  --card: rgba(70, 10, 22, .74);
+  --card2: #4a0d18;
+  --border: rgba(255, 130, 140, .22);
+  --muted: #e3aeb6;
+  --accent: #c81e3a;
+  --radius: 24px;
+  color-scheme: dark;
+}
+
+/* фон рисуем отдельным fixed-слоем: у body с background-attachment
+   в Chrome появлялись горизонтальные полосы-«разводы» при скролле */
+html.xmas body { background: transparent; }
+
+html.xmas body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #1b0409;
+  background-image:
+    radial-gradient(120% 70% at 50% -14%, rgba(255, 74, 94, .32), transparent 62%),
+    radial-gradient(90% 60% at 108% 6%, rgba(150, 0, 26, .55), transparent 60%),
+    radial-gradient(80% 55% at -12% 22%, rgba(120, 10, 30, .45), transparent 60%),
+    linear-gradient(180deg, #3d0913 0%, #2b060d 40%, #1b0409 100%);
+}
+
+/* ---------- слои ---------- */
+
+html.xmas #lobby,
+html.xmas .auth-wrap,
+html.xmas #authScreen {
+  position: relative;
+  z-index: 1;
+}
+
+html.xmas .topbar {
+  /* шапка едет вместе со страницей, как обычный текст: не отстаёт и не наезжает */
+  position: absolute;
+  height: 120px;
+  align-items: flex-end;
+  padding: 0 24px 6px;
+  border-bottom: 0;
+  /* шапка без фона: фон один, без тёмных полос */
+  background: transparent;
+  transition: none;
+}
+
+/* класс .hidden от базового скрипта больше не нужен — шапку двигает только скролл */
+html.xmas .topbar.hidden { transform: none; }
+
+html.xmas .container { padding-top: 118px; }
+html.xmas .auth-wrap { padding-top: 126px; }
+/* юридические страницы: контент начинается ниже шапки, чтобы не наезжать на логотип */
+html.xmas .legal-wrap { padding-top: 132px; }
+@media (max-width: 560px) { html.xmas .legal-wrap { padding-top: 108px; } }
+
+/* ---------- логотип и иконка шапки ---------- */
+
+html.xmas .logo {
+  position: relative;
+  font-family: 'Xmas Display', CoralineCat, Georgia, serif;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: .015em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 22px rgba(255, 80, 100, .38);
+}
+
+/* шапка Санты: сидит на верхушке первой буквы, помпон свешивается влево */
+html.xmas .logo .xmas-hat {
+  position: absolute;
+  top: -0.33em;
+  left: -0.23em;
+  width: 0.82em;
+  height: 0.69em;
+  transform: rotate(0deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45));
+}
+
+html.xmas .logo .xmas-hat svg { display: block; width: 100%; height: 100%; }
+
+/* окно приветствия — тоже рождественский почерк */
+html.xmas .welcome-title {
+  font-family: 'Xmas Display', Georgia, serif;
+  font-size: 42px;
+  letter-spacing: .02em;
+  color: #ffe9ee;
+}
+html.xmas .welcome-icon { filter: drop-shadow(0 6px 18px rgba(255, 90, 110, .28)); }
+html.xmas .welcome-text { color: #e7bcc3; }
+html.xmas .welcome-footer { color: #c9919a; }
+
+html.xmas .nav-right .btn-ghost {
+  border-color: rgba(255, 150, 160, .34);
+  background: rgba(255, 90, 110, .07);
+  backdrop-filter: blur(4px);
+}
+
+html.xmas .nav-right .btn-ghost:hover {
+  background: rgba(255, 90, 110, .16);
+  border-color: rgba(255, 170, 180, .55);
+}
+
+html.xmas .avatar-btn {
+  background: #d3253f;
+  border-color: rgba(255, 255, 255, .5);
+  color: #fff;
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(211, 37, 63, .22), 0 6px 18px rgba(211, 37, 63, .35);
+}
+
+html.xmas .avatar-btn:hover {
+  background: #e5304c;
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(229, 48, 76, .3), 0 8px 24px rgba(229, 48, 76, .45);
+}
+
+/* ---------- заголовок ---------- */
+
+html.xmas .hero { margin: 18px 0 30px; text-align: left; }
+
+html.xmas .hero h1 {
+  font-size: clamp(30px, 5.6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.06;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, .35);
+}
+
+html.xmas .hero p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #edc3c9;
+  max-width: 46ch;
+}
+
+/* ---------- карточки ---------- */
+
+html.xmas .grid2 { gap: 18px; }
+
+html.xmas .card,
+html.xmas .auth-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 130, 140, .22);
+  background:
+    radial-gradient(130% 90% at 16% 0%, rgba(255, 130, 140, .13), transparent 58%),
+    linear-gradient(165deg, rgba(94, 14, 29, .9), rgba(48, 6, 15, .95));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, .45),
+    0 0 44px rgba(200, 20, 50, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+html.xmas .card:hover {
+  border-color: rgba(255, 155, 165, .42);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, .5),
+    0 0 60px rgba(220, 30, 60, .2),
+    inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+
+html.xmas .card h3 { font-size: 18px; letter-spacing: -.01em; }
+html.xmas .card p { color: #e7b6bd; font-size: 13.5px; line-height: 1.6; max-width: 42ch; }
+
+html.xmas .card-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 16px;
+  background: rgba(255, 110, 125, .12);
+  border: 1px solid rgba(255, 140, 150, .32);
+  color: #ffdfe2;
+  box-shadow: inset 0 0 22px rgba(255, 80, 100, .18);
+}
+
+html.xmas .card-icon svg { width: 24px; height: 24px; }
+
+/* ---------- кнопки ---------- */
+
+html.xmas .btn-primary {
+  background: linear-gradient(180deg, #fff7f5, #ffe6e2);
+  color: #a1122b;
+  font-weight: 800;
+  letter-spacing: .01em;
+  padding: 14px;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .6),
+    0 12px 30px rgba(220, 30, 60, .26),
+    0 0 26px rgba(255, 80, 90, .22);
+  transition: transform .15s ease, box-shadow .2s ease, filter .15s ease;
+}
+
+html.xmas .btn-primary:hover {
+  background: #fff;
+  color: #8f0f25;
+  filter: brightness(1.02);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 14px 34px rgba(230, 40, 70, .34),
+    0 0 34px rgba(255, 90, 100, .3);
+}
+
+html.xmas .btn-primary:active { transform: scale(.98); }
+
+html.xmas .btn-primary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- формы / авторизация ---------- */
+
+html.xmas .auth-card h1 { font-size: 24px; }
+html.xmas .auth-card p { color: #e7b6bd; }
+
+html.xmas .field input,
+html.xmas .chat-input input {
+  background: rgba(18, 3, 8, .75);
+  border-color: rgba(255, 130, 140, .24);
+}
+
+html.xmas .field input:focus { border-color: #e0455f; background: rgba(30, 5, 12, .85); }
+html.xmas .field input::placeholder { color: rgba(255, 200, 205, .35); }
+
+html.xmas .tabs button.active {
+  background: rgba(255, 90, 110, .16);
+  color: #fff;
+}
+
+html.xmas .hint a { color: #ffd9dd !important; }
+
+html.xmas .modal {
+  background: linear-gradient(165deg, #3a0813, #23050c);
+  border-color: rgba(255, 130, 140, .24);
+}
+
+html.xmas .about-section h2 { letter-spacing: -.02em; }
+html.xmas .about-section { border-top-color: rgba(255, 130, 140, .16) !important; padding-bottom: 56px !important; }
+
+/* ---------- админка ---------- */
+
+html.xmas .admin-wrap { padding-top: 104px; }
+
+html.xmas .side-card {
+  background:
+    radial-gradient(130% 90% at 16% 0%, rgba(255, 130, 140, .1), transparent 58%),
+    linear-gradient(165deg, rgba(80, 12, 25, .86), rgba(44, 6, 14, .92));
+  border-color: rgba(255, 130, 140, .2);
+  border-radius: 22px;
+}
+
+html.xmas .stat {
+  background: linear-gradient(165deg, rgba(70, 11, 23, .78), rgba(40, 5, 13, .85));
+  border-color: rgba(255, 130, 140, .18);
+}
+
+html.xmas .stat b { color: #fff; }
+html.xmas .stat span { color: #e0a7af; }
+
+html.xmas .admin-table td { border-bottom-color: rgba(255, 130, 140, .12); }
+html.xmas .admin-table th { color: #e0a7af; }
+
+/* ---------- отдельные страницы: reset / verify ---------- */
+
+html.xmas .xmas-plain-card {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 34px 30px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 130, 140, .22);
+  background:
+    radial-gradient(130% 90% at 16% 0%, rgba(255, 130, 140, .13), transparent 58%),
+    linear-gradient(165deg, rgba(94, 14, 29, .9), rgba(48, 6, 15, .95));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, .45),
+    0 0 44px rgba(200, 20, 50, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+html.xmas .xmas-plain-card p,
+html.xmas .xmas-plain-card [style*="#9a9a9a"] { color: #e3aeb6 !important; }
+
+/* кнопка «На главную» на этих страницах задана инлайном — приводим к теме */
+html.xmas .xmas-plain-card a[style*="background:#fff"] {
+  color: #a1122b !important;
+  font-weight: 800 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .6),
+    0 12px 30px rgba(220, 30, 60, .26);
+}
+
+/* ---------- декор: подложка ---------- */
+
+#xmasDecor {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* хэллоуинское уведомление в рождественской версии не показываем */
+html.xmas #halloweenNoticeModal { display: none !important; }
+
+/* раздел .xmas-bokeh убран: мягкие пятна-разводы на фоне смотрелись как грязь */
+
+/* ---------- снежные сугробы внизу ---------- */
+
+/* контент всегда выше сугробов: снег живёт на фоне, а не под кнопками */
+html.xmas .auth-wrap,
+html.xmas .lobby,
+html.xmas .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* запас снизу, чтобы сугробы не наезжали на футер и кнопки */
+html.xmas #lobby .container { padding-bottom: 156px; }
+
+.xmas-hills {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 128px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* мягкое растворение верхней кромки, чтобы не было жёсткой линии */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%);
+}
+
+.xmas-hills::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 76px;
+  background: radial-gradient(ellipse 72% 100% at 50% 100%, rgba(255, 233, 240, .16), transparent 72%);
+}
+
+.xmas-hills svg {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+  display: block;
+}
+
+.xmas-hills .hills-back {
+  bottom: 16px;
+  height: 96px;
+  opacity: .92;
+  filter: blur(.4px);
+}
+
+.xmas-hills .hills-front {
+  bottom: -2px;
+  height: 88px;
+  filter: drop-shadow(0 -16px 28px rgba(255, 214, 226, .3));
+}
+
+.hills-sparkle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 58px;
+  background-image:
+    radial-gradient(circle 1.4px at 11% 52%, rgba(255, 255, 255, .95), transparent 70%),
+    radial-gradient(circle 1px at 21% 74%, rgba(255, 255, 255, .8), transparent 70%),
+    radial-gradient(circle 2px at 33% 60%, rgba(255, 255, 255, .9), transparent 70%),
+    radial-gradient(circle 1px at 45% 82%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(circle 1.4px at 57% 56%, rgba(255, 255, 255, .92), transparent 70%),
+    radial-gradient(circle 1px at 68% 78%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(circle 2px at 80% 54%, rgba(255, 255, 255, .85), transparent 70%),
+    radial-gradient(circle 1px at 90% 72%, rgba(255, 255, 255, .7), transparent 70%);
+  animation: xmasTwinkle 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes xmasTwinkle {
+  from { opacity: .45; }
+  to   { opacity: 1; }
+}
+
+/* снежинки-декор */
+.xmas-flake {
+  position: absolute;
+  color: #fff;
+  opacity: .16;
+  line-height: 0;
+  animation: xmasSpin 46s linear infinite;
+}
+
+.xmas-flake svg { width: 100%; height: 100%; display: block; }
+
+/* падающий снег */
+#xmasSnowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- гирлянда ---------- */
+
+.xmas-garland {
+  position: fixed;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 108px;
+  z-index: 11;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  will-change: transform;
+  transition: opacity .28s ease;
+}
+
+/* прячем вместе с шапкой, чтобы не спорить с контентом при прокрутке */
+.xmas-garland.is-hidden { opacity: 0; }
+
+.xmas-garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* тёмную подложку под гирляндой убрали: она давала полосу другого цвета
+   на стыке с фоном (и «полосы» при качании). Булбы светятся прямо на фоне. */
+
+.xmas-garland .wire {
+  fill: none;
+  stroke: rgba(255, 240, 240, .4);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55));
+}
+
+.xmas-bulb {
+  position: absolute;
+  width: 16px;
+  height: 19px;
+  margin: 0 0 0 -8px;
+  border-radius: 50% 50% 45% 45% / 58% 58% 42% 42%;
+  transform-origin: 50% -3px;
+  transform: rotate(calc(var(--bsway, 0deg) * var(--f, 1)));
+  /* «выключенная» колба: тёмное стекло с лёгким бликом, чтобы не было чёрного пятна */
+  background:
+    radial-gradient(circle at 34% 26%,
+      rgba(255, 255, 255, .2) 0 9%,
+      rgba(255, 255, 255, .07) 22%,
+      color-mix(in srgb, var(--c) 24%, #250309) 56%,
+      #120306 100%);
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, .5),
+    inset 0 2px 3px rgba(255, 255, 255, .1);
+  animation: xmasIdle var(--d2, 7s) ease-in-out var(--delay2, 0s) infinite alternate;
+}
+
+/* светящаяся колба — отдельный слой, поэтому она именно «гаснет», а не чернеет целиком */
+.xmas-bulb .glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 34% 26%,
+      rgba(255, 255, 255, .95) 0 10%,
+      rgba(255, 255, 255, .5) 24%,
+      var(--c) 56%,
+      color-mix(in srgb, var(--c) 68%, #2a0208) 100%);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--c) 80%, #fff),
+    0 0 18px 3px var(--c),
+    0 0 38px 10px color-mix(in srgb, var(--c) 45%, transparent),
+    inset 0 -3px 6px rgba(0, 0, 0, .38),
+    inset 0 2px 4px rgba(255, 255, 255, .45);
+  animation: xmasBlink var(--bc, 4.6s) linear var(--bd, 0s) infinite;
+}
+
+/* цоколь, который держится за провод */
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 9px;
+  height: 8px;
+  margin-left: -4.5px;
+  border-radius: 2.5px 2.5px 1.5px 1.5px;
+  background: linear-gradient(180deg, #614c4e, #2c1e20 58%, #1b1214);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    0 1px 3px rgba(0, 0, 0, .55);
+}
+
+/* колечко-подвес над цоколем */
+.xmas-bulb::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  border: 1.5px solid #8d7578;
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+/* лампочки гаснут и зажигаются в случайном порядке */
+@keyframes xmasBlink {
+  0%, 7%   { opacity: .04; }
+  14%      { opacity: 1; filter: brightness(1.4) saturate(1.15); }
+  22%      { opacity: 1; filter: brightness(1); }
+  88%      { opacity: 1; filter: brightness(1); }
+  100%     { opacity: .04; }
+}
+
+/* лёгкое «дыхание» лампочек, когда страница стоит */
+@keyframes xmasIdle {
+  from { rotate: -0.7deg; }
+  to { rotate: 0.7deg; }
+}
+
+@keyframes xmasSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- мобильные ---------- */
+
+@media (max-width: 700px) {
+  html.xmas .container { padding-top: 96px; }
+  html.xmas .hero h1 { font-size: 34px; }
+  html.xmas .hero p { font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  html.xmas .topbar { height: 96px; padding: 0 16px 8px; }
+  html.xmas .logo { font-size: 28px; }
+  html.xmas .container { padding: 104px 16px 40px; }
+  html.xmas .auth-wrap { padding: 112px 16px 24px; }
+
+  html.xmas .hero { margin: 8px 0 22px; }
+  html.xmas .hero h1 { font-size: 30px; }
+  html.xmas .grid2 { gap: 14px; }
+
+  html.xmas .card,
+  html.xmas .auth-card {
+    border-radius: 24px;
+    padding: 22px;
+  }
+
+  html.xmas .card h3 { font-size: 17px; }
+  html.xmas .btn-primary { padding: 13px; }
+
+  .xmas-garland { height: 82px; }
+  .xmas-bulb { width: 12px; height: 14px; margin-left: -6px; transform-origin: 50% -2px; }
+  .xmas-bulb::before { top: -6px; width: 7px; height: 6px; margin-left: -3.5px; }
+  .xmas-bulb::after { top: -10px; width: 4px; height: 4px; margin-left: -2px; border-width: 1.2px; }
+  .xmas-hills { height: 100px; }
+  .xmas-hills .hills-back { height: 74px; bottom: 12px; }
+  .xmas-hills .hills-front { height: 64px; }
+  html.xmas #lobby .container { padding-bottom: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-bulb .glass,
+  .xmas-flake,
+  .hills-sparkle { animation: none; }
+}
+
+/* ============================================================
+   НОВОГОДНЕЕ ПИСЬМО на главной (открывается при каждом заходе)
+   ============================================================ */
+
+html.xmas .xmas-note-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  padding: 22px;
+  background: radial-gradient(circle at 50% 26%, rgba(66, 10, 22, .58), rgba(10, 2, 5, .84));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  overflow: auto;
+  perspective: 1600px;
+  transition: opacity .4s ease;
+}
+
+html.xmas .xmas-note-bg.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.xmas .xmas-note {
+  position: relative;
+  width: min(540px, 100%);
+  margin: auto;
+  padding: 38px 40px 30px 62px;
+  border-radius: 12px;
+  color: #4a1c22;
+  background-color: #fdf7e6;
+  background-image:
+    linear-gradient(90deg, transparent 0 44px, rgba(204, 74, 90, .30) 44px 46px, transparent 46px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(126, 158, 202, .24) 31px 32px);
+  box-shadow:
+    0 34px 80px rgba(0, 0, 0, .55),
+    0 2px 0 rgba(255, 255, 255, .7) inset,
+    0 0 0 1px rgba(120, 80, 60, .12);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg) scale(.96);
+  opacity: 0;
+  transition:
+    transform .78s cubic-bezier(.18, .86, .24, 1.04),
+    opacity .5s ease;
+}
+
+html.xmas .xmas-note-bg.show .xmas-note {
+  transform: rotateX(0deg) scale(1);
+  opacity: 1;
+}
+
+/* скотч */
+html.xmas .xmas-note-tape {
+  position: absolute;
+  top: -13px;
+  left: 34px;
+  width: 96px;
+  height: 27px;
+  border-radius: 2px;
+  transform: rotate(-7deg);
+  background: linear-gradient(180deg, rgba(255, 240, 190, .88), rgba(243, 216, 148, .8));
+  border-left: 1px solid rgba(255, 255, 255, .5);
+  border-right: 1px solid rgba(255, 255, 255, .5);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .2);
+  pointer-events: none;
+}
+
+/* марка */
+html.xmas .xmas-note-stamp {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 66px;
+  padding: 8px 6px 6px;
+  text-align: center;
+  background: #fffdf4;
+  border: 1px dashed #c23a52;
+  border-radius: 3px;
+  transform: rotate(7deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .14);
+  font: 700 9px/1.1 Manrope, sans-serif;
+  letter-spacing: .14em;
+  color: #b3243c;
+  opacity: 0;
+  transition: opacity .5s ease .3s;
+  pointer-events: none;
+}
+
+html.xmas .xmas-note-stamp svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 4px;
+}
+
+/* звёздочки */
+html.xmas .xmas-note-star {
+  position: absolute;
+  font-size: 14px;
+  color: rgba(179, 36, 60, .38);
+  animation: xmasNoteTwinkle 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes xmasNoteTwinkle {
+  0%, 100% { opacity: .22; transform: scale(.85); }
+  50% { opacity: .9; transform: scale(1.15); }
+}
+
+/* текст письма */
+html.xmas .xmas-note-ho {
+  margin-bottom: 10px;
+  font: 800 11px/1 Manrope, sans-serif;
+  letter-spacing: .34em;
+  color: #b3243c;
+  text-transform: uppercase;
+}
+
+html.xmas .xmas-note-title {
+  margin: 0;
+  font-family: 'Xmas Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1.02;
+  letter-spacing: .01em;
+  color: #3f0f18;
+}
+
+html.xmas .xmas-note-title span {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: 'Xmas Hand', cursive;
+  font-size: 34px;
+  color: #b3243c;
+  transform: rotate(-1.6deg);
+}
+
+html.xmas .xmas-note-text,
+html.xmas .xmas-note-sign {
+  margin: 0;
+  font-family: 'Xmas Hand', cursive;
+  font-size: 22px;
+  line-height: 1.42;
+  color: #552a31;
+}
+
+html.xmas .xmas-note-text { margin-top: 18px; }
+
+html.xmas .xmas-note-sign {
+  margin-top: 12px;
+  text-align: right;
+  transform: rotate(-1.2deg);
+}
+
+html.xmas .xmas-note-sign b {
+  font-family: 'Xmas Display', Georgia, serif;
+  font-weight: 400;
+  font-size: .95em;
+  color: #b3243c;
+}
+
+html.xmas .xmas-note-btn {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 15px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e5405c, #b31430);
+  color: #fff;
+  font: 700 15px/1 Manrope, sans-serif;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(179, 20, 48, .35),
+    0 1px 0 rgba(255, 255, 255, .35) inset;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+
+html.xmas .xmas-note-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 30px rgba(179, 20, 48, .42),
+    0 1px 0 rgba(255, 255, 255, .35) inset;
+}
+
+html.xmas .xmas-note-btn:active { transform: translateY(0); }
+
+/* плавное появление строк */
+html.xmas .xmas-note-ho,
+html.xmas .xmas-note-title,
+html.xmas .xmas-note-text,
+html.xmas .xmas-note-sign,
+html.xmas .xmas-note-btn {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .3, 1);
+}
+
+html.xmas .xmas-note-bg.show .xmas-note-ho { opacity: 1; transform: none; transition-delay: .32s; }
+html.xmas .xmas-note-bg.show .xmas-note-title { opacity: 1; transform: none; transition-delay: .40s; }
+html.xmas .xmas-note-bg.show .xmas-note-text { opacity: 1; transform: none; transition-delay: .50s; }
+html.xmas .xmas-note-bg.show .xmas-note-sign { opacity: 1; transform: rotate(-1.2deg); transition-delay: .58s; }
+html.xmas .xmas-note-bg.show .xmas-note-btn { opacity: 1; transform: none; transition-delay: .66s; }
+html.xmas .xmas-note-bg.show .xmas-note-stamp { opacity: 1; }
+
+@media (max-width: 560px) {
+  html.xmas .xmas-note {
+    padding: 30px 20px 22px 44px;
+    border-radius: 10px;
+    background-image:
+      linear-gradient(90deg, transparent 0 30px, rgba(204, 74, 90, .30) 30px 32px, transparent 32px),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(126, 158, 202, .24) 31px 32px);
+  }
+  html.xmas .xmas-note-title { font-size: 27px; padding-right: 58px; }
+  html.xmas .xmas-note-title span { font-size: 24px; }
+  html.xmas .xmas-note-text,
+  html.xmas .xmas-note-sign { font-size: 19px; }
+  html.xmas .xmas-note-stamp { top: 12px; right: 12px; width: 56px; }
+  html.xmas .xmas-note-stamp svg { width: 28px; height: 28px; }
+  html.xmas .xmas-note-tape { left: 24px; width: 78px; height: 24px; }
+  html.xmas .xmas-note-btn { margin-top: 18px; padding: 14px; }
+  html.xmas .xmas-note-ho { padding-right: 56px; letter-spacing: .26em; font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.xmas .xmas-note,
+  html.xmas .xmas-note-bg,
+  html.xmas .xmas-note-ho,
+  html.xmas .xmas-note-title,
+  html.xmas .xmas-note-text,
+  html.xmas .xmas-note-sign,
+  html.xmas .xmas-note-btn {
+    transition: none;
+  }
+  html.xmas .xmas-note { transform: none; opacity: 1; }
+  html.xmas .xmas-note-ho,
+  html.xmas .xmas-note-title,
+  html.xmas .xmas-note-text,
+  html.xmas .xmas-note-sign,
+  html.xmas .xmas-note-btn,
+  html.xmas .xmas-note-stamp { opacity: 1; transform: none; }
+  html.xmas .xmas-note-sign { transform: rotate(-1.2deg); }
+  html.xmas .xmas-note-star { animation: none; }
+}

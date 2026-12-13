@@ -1135,6 +1135,8 @@ setupHandleCheck(document.getElementById('eUsername'), document.getElementById('
 // milana global - smoother & everywhere empty
 let milanaY=0;
 function spawnGlobalMilana(){
+  // Новогодняя тема: ведьмочек не спавним
+  if(document.documentElement.classList.contains('xmas')) return;
   const layer=document.getElementById('globalMilana');
   if(!layer || document.hidden) return;
   const el=document.createElement('div');

@@ -127,6 +127,8 @@ if(rlBtn){rlBtn.textContent=isEn()?'RU':'EN';rlBtn.onclick=()=>{localStorage.set
 const playerEl=document.getElementById('player');
 const placeholder=document.getElementById('placeholder');
 const messagesEl=document.getElementById('messages');
+// id уже отрисованных сообщений: защита от дублей при переподключении websocket
+const renderedMsgIds=new Set();
 const chatInput=document.getElementById('chatInput');
 const onlineEl=document.getElementById('online');
 const codeBox=document.getElementById('codeBox');
@@ -329,6 +331,8 @@ function addMessage({username,text,ts,avatar,image,system},isMe){
   if(typingUsers[username]){ delete typingUsers[username]; renderTyping(); }
    const ava=avatar||getAvatarFor(username, '😎');
   const mid=`${username}-${ts}`;
+  if(renderedMsgIds.has(mid)) return;   // уже показано — не дублируем
+  renderedMsgIds.add(mid);
   const d=document.createElement('div');
    d.className='msg'+(isMe?' me':'')+(system?' system-msg':'');
   d.dataset.id=mid;
@@ -651,6 +655,8 @@ function connect(){
         data.messages.forEach(m=>{ if(m.avatar) presenceAvatars[m.username]=m.avatar; });
       }
       updateHostUI();
+      messagesEl.innerHTML='';
+      renderedMsgIds.clear();
       data.messages.forEach(m=> addMessage(m, m.username===me));
       renderBans();
     }
@@ -678,6 +684,7 @@ function connect(){
     }
     if(data.type==='clear_chat'){
       messagesEl.innerHTML='';
+      renderedMsgIds.clear();
     }
     if(data.type==='user_banned'){
       if(!roomBans.includes(data.username)) roomBans.push(data.username);
@@ -710,6 +717,9 @@ function connect(){
     if(data.type==='error'){}
   };
   ws.onclose=e=>{
+    // 4001 — соединение заменено более новым (вкладка/перезагрузка): не переподключаемся,
+    // иначе две вкладки перетягивают сокет друг у друга и дублируют историю чата
+    if(e.code===4001) return;
     if(e.code===1008){
       if(e.reason==='You are banned from this room'){ alert('Ты забанен в этой комнате.'); location.href='/'; }
       else{ alert('Ошибка: '+e.reason); location.href='/'; }

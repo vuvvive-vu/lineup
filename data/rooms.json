@@ -1,0 +1,25 @@
+{
+  "904022": {
+    "code": "904022",
+    "title": "Test room",
+    "platform": "youtube",
+    "videoUrl": "https://youtu.be/dQw4w9WgXcQ",
+    "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1",
+    "host": null,
+    "createdAt": "2026-12-13T15:54:46.308Z",
+    "messages": [
+      {
+        "username": "Togetherly System",
+        "text": "Поддержите проект подпиской на телеграм канал t.me/togetherlyonl\n\nПриятного просмотра!🎬",
+        "ts": 1797177286308,
+        "system": true
+      },
+      {
+        "username": "guest:mxm0yd295g2fgd",
+        "text": "привет",
+        "ts": 1797177341831
+      }
+    ],
+    "bans": []
+  }
+}
