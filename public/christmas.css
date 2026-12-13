@@ -83,11 +83,21 @@ html.xmas .topbar {
   position: absolute;
   height: 120px;
   align-items: flex-end;
-  padding: 0 24px 6px;
+  padding: 0 24px 10px;
   border-bottom: 0;
   /* шапка без фона: фон один, без тёмных полос */
-  background: transparent;
+  background: transparent !important;
+  overflow: hidden;
   transition: none;
+}
+
+/* комната: контент начинается ниже шапки, чтобы плеер не наезжал на логотип */
+html.xmas .room-layout {
+  margin-top: 0;
+  padding-top: 120px;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
 }
 
 /* класс .hidden от базового скрипта больше не нужен — шапку двигает только скролл */
@@ -354,6 +364,15 @@ html.xmas .xmas-plain-card a[style*="background:#fff"] {
 /* хэллоуинское уведомление в рождественской версии не показываем */
 html.xmas #halloweenNoticeModal { display: none !important; }
 
+/* хэллоуинская атрибутика: ведьмы, летающие персонажи, BOO-модалка */
+html.xmas #globalMilana,
+html.xmas #milanaLayer,
+html.xmas .milana,
+html.xmas .boo-witch,
+html.xmas #booModal,
+html.xmas .halloween-notice-modal,
+html.xmas [data-badge="boo"] { display: none !important; }
+
 /* раздел .xmas-bokeh убран: мягкие пятна-разводы на фоне смотрелись как грязь */
 
 /* ---------- снежные сугробы внизу ---------- */
@@ -595,6 +614,7 @@ html.xmas #lobby .container { padding-bottom: 156px; }
 
 @media (max-width: 560px) {
   html.xmas .topbar { height: 96px; padding: 0 16px 8px; }
+  html.xmas .room-layout { padding-top: 96px; }
   html.xmas .logo { font-size: 28px; }
   html.xmas .container { padding: 104px 16px 40px; }
   html.xmas .auth-wrap { padding: 112px 16px 24px; }
@@ -876,3 +896,139 @@ html.xmas .xmas-note-bg.show .xmas-note-stamp { opacity: 1; }
   html.xmas .xmas-note-sign { transform: rotate(-1.2deg); }
   html.xmas .xmas-note-star { animation: none; }
 }
+
+/* ============================================================
+   ЕДИНАЯ РОЖДЕСТВЕНСКАЯ ПАЛИТРА
+   Профиль, комната, админка и AI-виджет были свёрстаны
+   с чёрными/зелёными инлайновыми стилями прошлого сезона.
+   Приводим их к общей палитре сайта.
+   ============================================================ */
+
+/* инлайновые акценты: зелёный -> розово-красный, серый -> тёплый */
+html.xmas [style*="#4ade80"] { color: #ff9fae !important; }
+html.xmas [style*="#e5e5e5"] { color: #f7e2e6 !important; }
+html.xmas [style*="#9a9a9a"] { color: #e2aab3 !important; }
+html.xmas [style*="#8a8a8a"] { color: #c9919a !important; }
+
+/* инлайновые тёмные плашки -> глубокий бордо */
+html.xmas [style*="background:#0a0a0a"] { background: #21060d !important; }
+html.xmas [style*="background:#161616"] { background: rgba(88, 16, 30, .55) !important; }
+html.xmas [style*="background:#1a1a1a"] { background: rgba(96, 18, 33, .5) !important; }
+html.xmas [style*="background:#111"] { background: rgba(58, 9, 19, .9) !important; }
+html.xmas [style*="background:#000"] { background: #1c060c !important; }
+
+/* инлайновые серые/чёрные рамки */
+html.xmas [style*="#232323"] { border-color: rgba(255, 130, 140, .22) !important; }
+html.xmas [style*="#1e1e1e"] { border-color: rgba(255, 130, 140, .16) !important; }
+
+/* общие поверхности интерфейса */
+/* прозрачные панели комнаты: фон один, без полосы на стыке с шапкой */
+html.xmas .player-wrap,
+html.xmas .chat,
+html.xmas .side { background: transparent; }
+
+html.xmas .tabs,
+html.xmas .x,
+html.xmas .plat,
+html.xmas .player,
+html.xmas .chat-icon-btn,
+html.xmas .profile-badge-toggle,
+html.xmas .profile-modal textarea,
+html.xmas .msg-avatar,
+html.xmas .reaction-pill,
+html.xmas .msg .bubble,
+html.xmas .participant,
+html.xmas .participant .ava,
+html.xmas .side-card,
+html.xmas .code-box,
+html.xmas .link-row,
+html.xmas .profile-ava-large,
+html.xmas .ava-grid button,
+html.xmas .msg-context-menu,
+html.xmas .emoji-picker-full {
+  background: rgba(40, 6, 14, .9);
+  border-color: rgba(255, 130, 140, .2);
+}
+
+/* светлые акценты исходной темы сохраняем */
+html.xmas .msg.me .bubble { background: #fff; color: #000; border-color: #fff; }
+html.xmas .reaction-pill.mine { background: #fff; color: #000; border-color: #fff; }
+html.xmas .participant.host .ava { background: #fff; color: #000; border-color: #fff; }
+
+html.xmas .msg .bubble:hover,
+html.xmas .side-card:hover,
+html.xmas .participant:hover,
+html.xmas .player:hover { border-color: rgba(255, 130, 140, .34); }
+
+html.xmas .reaction-pill:hover { background: rgba(120, 22, 40, .65); border-color: rgba(255, 130, 140, .4); }
+
+html.xmas .side-card p,
+html.xmas .link-row input,
+html.xmas .typing { color: #c9919a; }
+html.xmas .typing .dots i { background: #c9919a; }
+
+html.xmas .chat-input input {
+  background: #21060d;
+  border-color: rgba(255, 130, 140, .22);
+}
+html.xmas .chat-input input:focus {
+  background: #2a0812;
+  border-color: #e0455f;
+  box-shadow: 0 0 0 3px rgba(224, 69, 95, .16);
+}
+html.xmas .chat-input input::placeholder { color: rgba(255, 200, 205, .35); }
+
+html.xmas .ctx-more-btn { background: rgba(88, 16, 30, .65); color: #e2aab3; }
+
+/* профиль */
+html.xmas .profile-view-modal { background: linear-gradient(165deg, #3a0813, #23050c) !important; }
+html.xmas .profile-badge-option { background: #2a0812; border-color: rgba(255, 130, 140, .2); }
+html.xmas .profile-badge-option.active {
+  border-color: #e0455f;
+  box-shadow: 0 0 12px rgba(224, 69, 95, .28);
+}
+html.xmas .profile-ava-large { border-color: #8a2d3d; }
+html.xmas .ava-grid button:hover { background: rgba(120, 22, 40, .65); border-color: rgba(255, 130, 140, .4); }
+html.xmas .ava-grid button.active { border-color: #ff8fa0; background: #fff; box-shadow: 0 0 0 3px rgba(224, 69, 95, .18); }
+html.xmas .ava-grid button.upload-btn { background: rgba(58, 9, 19, .9); }
+html.xmas .ava-grid button.upload-btn:hover { background: rgba(120, 22, 40, .65); }
+html.xmas .profile-modal textarea:focus { border-color: #e0455f; }
+
+/* админка */
+html.xmas .admin-table th { color: #e0a7af; border-bottom-color: rgba(255, 130, 140, .16); }
+html.xmas .admin-table td { border-bottom-color: rgba(255, 130, 140, .12); }
+html.xmas .pill { background: rgba(96, 18, 33, .55); border-color: rgba(255, 130, 140, .2); }
+html.xmas .admin-plus { background: rgba(58, 9, 19, .9); border-color: rgba(255, 130, 140, .2); color: #e2aab3; }
+html.xmas .admin-plus:hover { background: rgba(120, 22, 40, .6); color: #fff; border-color: rgba(255, 130, 140, .4); }
+html.xmas .badge-picker-card { background: rgba(40, 6, 14, .96); border-color: rgba(255, 130, 140, .22); }
+html.xmas .badge-opt { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .16); }
+html.xmas .badge-opt:hover { background: rgba(96, 18, 33, .6); border-color: rgba(255, 130, 140, .35); }
+html.xmas .badge-opt.active {
+  border-color: #ff8fa0;
+  background: linear-gradient(135deg, #b3243c, #7d0f22);
+  color: #fff;
+}
+
+/* FAQ / правовые страницы */
+html.xmas .lang-toggle,
+html.xmas .faq-item code { background: #21060d; }
+html.xmas .lang-toggle button:not(.active):hover { background: rgba(120, 22, 40, .55); }
+
+/* AI-виджет */
+html.xmas #aiPanel { background: linear-gradient(165deg, #3a0813, #23050c); border-color: rgba(255, 130, 140, .24); }
+html.xmas .ai-head { background: linear-gradient(180deg, rgba(78, 12, 24, .95), rgba(45, 7, 15, .95)); border-bottom-color: rgba(255, 130, 140, .18); }
+html.xmas .ai-head-sub { color: #e2aab3; }
+html.xmas .ai-head-actions button { background: rgba(88, 16, 30, .6); border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-head-actions button:hover { background: rgba(120, 22, 40, .7); }
+html.xmas .ai-messages { background: #1c060c; }
+html.xmas .ai-messages::-webkit-scrollbar-thumb { background: rgba(255, 130, 140, .25); }
+html.xmas .ai-bubble.assistant { background: rgba(40, 6, 14, .9); color: #f2d7dc; border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-bubble.typing { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .18); color: #c9919a; }
+html.xmas .ai-card { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-card-sub { color: #c9919a; }
+html.xmas .ai-input { background: #21060d; border-top-color: rgba(255, 130, 140, .18); }
+html.xmas .ai-input input { background: #1c060c; border-color: rgba(255, 130, 140, .22); }
+html.xmas .ai-input input:focus { background: #2a0812; border-color: #e0455f; }
+html.xmas .ai-input input::placeholder { color: rgba(255, 200, 205, .35); }
+html.xmas #aiFab .aiFab-dot { background: #e0455f; border-color: #23050c; box-shadow: 0 0 10px rgba(224, 69, 95, .6); }
+html.xmas #aiOverlay { background: rgba(14, 2, 6, .6); }

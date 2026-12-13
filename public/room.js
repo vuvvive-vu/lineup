@@ -15,6 +15,8 @@ function getBadgeLocalR(){ const b=localStorage.getItem('rave_badge'); if(b) { l
 function setBadgeLocalR(badge){ if(badge){ localStorage.setItem('rave_badge', String(badge).toLowerCase()); localStorage.setItem('rave_isCreator','1'); } else { localStorage.removeItem('rave_badge'); localStorage.setItem('rave_isCreator','0'); } }
 function applyBadgeToProfileR(avaWrap, crownIcon, badgeEl, badge, isGuest){
   if(!avaWrap) return;
+  // Новогодняя тема: бейдж BOO! и ведьмы отключены
+  if(badge==='boo' && document.documentElement.classList.contains('xmas')) badge=null;
   const heartIcon = avaWrap.querySelector('.heart-icon');
   const cur=avaWrap.dataset.badge||null;
   if(cur===badge && badge && (avaWrap.querySelectorAll('.snowflake').length>=10 || avaWrap.querySelectorAll('.petal').length>=8 || avaWrap.querySelectorAll('.boo-witch').length>=3)){
@@ -48,6 +50,7 @@ function applyBadgeToProfileR(avaWrap, crownIcon, badgeEl, badge, isGuest){
 
 function createBooWitchesRoom(container){
   container.querySelectorAll('.boo-witch').forEach(s=>s.remove());
+  if(document.documentElement.classList.contains('xmas')) return;
   [0,1,2,3,4,5,6].forEach((i)=>{
     const witch=document.createElement('img');
     witch.className='boo-witch';
@@ -198,6 +201,8 @@ loadRoom();
 // milana floating - smoother & even
 let milanaYSeed=0;
 function spawnMilana(){
+  // Новогодняя тема: ведьмочки не летают
+  if(document.documentElement.classList.contains('xmas')) return;
   const layer=document.getElementById('milanaLayer');
   const global=document.getElementById('globalMilana');
   const target = layer || global;
@@ -1110,6 +1115,12 @@ function openEditRoom(){
 function buildProfileBadgePickerRoomUI(badges, active){
   const picker=document.getElementById('profileBadgePicker'), options=document.getElementById('profileBadgeOptions');
   if(!picker||!options) return;
+  // Новогодняя тема: бейдж BOO! не предлагаем
+  if(document.documentElement.classList.contains('xmas')){
+    badges = (badges||[]).filter(b => b !== 'boo');
+    if(active === 'boo') active = null;
+    if(window.pendingActiveBadgeRoom === 'boo') window.pendingActiveBadgeRoom = undefined;
+  }
   const field=document.getElementById('profileBadgeField');
   const curEl=document.getElementById('profileBadgeCurrent');
   picker.style.display=badges.length?'block':'none';
@@ -1148,6 +1159,7 @@ function loadProfileBadgePickerRoom(){
 function showBooModalRoom(){
   const m=document.getElementById('booModal');
   if(!m) return;
+  if(document.documentElement.classList.contains('xmas')){ sessionStorage.setItem('boo_granted_shown','1'); return; }
   m.classList.add('show');
   const btn=document.getElementById('booContinue');
   if(btn) btn.onclick=()=>{ m.classList.remove('show'); sessionStorage.setItem('boo_granted_shown','1'); };

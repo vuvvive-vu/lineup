@@ -237,6 +237,7 @@ async function checkAuth(){
 function showBooModal(){
   const m=document.getElementById('booModal');
   if(!m) return;
+  if(document.documentElement.classList.contains('xmas')){ sessionStorage.setItem('boo_granted_shown','1'); return; }
   m.classList.add('show');
   const btn=document.getElementById('booContinue');
   if(btn) btn.onclick=()=>{ m.classList.remove('show'); sessionStorage.setItem('boo_granted_shown','1'); };
@@ -837,6 +838,8 @@ function openProfile(){
 
 function applyBadgeToProfile(avaWrap, crownIcon, badgeEl, badge, isGuest) {
   if (!avaWrap) return;
+  // Новогодняя тема: хэллоуинский бейдж BOO! не показываем и не спавним ведьм
+  if (badge === 'boo' && document.documentElement.classList.contains('xmas')) badge = null;
   const heartIcon = avaWrap.querySelector('.heart-icon');
   const currentBadge = avaWrap.dataset.badge || null;
   // если тот же бейдж и частицы уже есть - не пересоздаём
@@ -882,6 +885,7 @@ function applyBadgeToProfile(avaWrap, crownIcon, badgeEl, badge, isGuest) {
 
 function createBooWitches(container) {
   container.querySelectorAll('.boo-witch').forEach(s => s.remove());
+  if (document.documentElement.classList.contains('xmas')) return;
   [0, 1, 2, 3, 4, 5, 6].forEach((i) => {
     const witch = document.createElement('img');
     witch.className = 'boo-witch';
@@ -974,6 +978,12 @@ function buildProfileBadgePickerUI(badges, active){
   const picker=document.getElementById('profileBadgePicker');
   const options=document.getElementById('profileBadgeOptions');
   if(!picker||!options) return;
+  // Новогодняя тема: бейдж BOO! и его ведьмы не предлагаем
+  if(document.documentElement.classList.contains('xmas')){
+    badges = (badges||[]).filter(b => b !== 'boo');
+    if(active === 'boo') active = null;
+    if(window.pendingActiveBadge === 'boo') window.pendingActiveBadge = undefined;
+  }
   const field=document.getElementById('profileBadgeField');
   const curEl=document.getElementById('profileBadgeCurrent');
   picker.style.display=badges.length?'block':'none';
