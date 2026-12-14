@@ -22,6 +22,22 @@
   src: url('/fonts/YesevaOne-cyrillic.woff2') format('woff2');
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
+/* логотип — Cinzel Decorative (self-hosted, без внешних запросов) */
+@font-face {
+  font-family: 'Xmas Logo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: fallback;
+  src: url('/fonts/cinzel-decorative-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Xmas Logo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: fallback;
+  src: url('/fonts/cinzel-decorative-700.woff2') format('woff2');
+}
+
 /* рукописный шрифт для новогоднего письма */
 @font-face {
   font-family: 'Xmas Hand';
@@ -113,26 +129,26 @@ html.xmas .legal-wrap { padding-top: 132px; }
 
 html.xmas .logo {
   position: relative;
-  font-family: 'Xmas Display', Georgia, serif;
-  font-size: 36px;
-  font-weight: 400;
+  font-family: 'Xmas Logo', 'Xmas Display', Georgia, serif;
+  font-size: 33px;
+  font-weight: 700;
   letter-spacing: .015em;
   line-height: 1;
   color: #fff;
   text-shadow: 0 2px 22px rgba(255, 80, 100, .38);
 }
 
-/* шапка Санты: сидит на верхушке первой буквы, помпон свешивается влево */
+/* шапка Санты: лежит на верхушке первой буквы, помпон свешивается влево.
+   Точные размеры и сдвиг считает christmas.js (fitHat) и кладёт в переменные;
+   значения по умолчанию — на случай, если шрифт ещё не загрузился. */
 html.xmas .logo .xmas-hat {
   position: absolute;
-  top: -0.33em;
-  left: -0.23em;
-  width: 0.82em;
-  height: 0.69em;
-  transform: rotate(0deg);
-  transform-origin: 50% 100%;
+  top: var(--hat-y, -0.87em);
+  left: var(--hat-x, -0.40em);
+  width: var(--hat-w, 1.43em);
+  height: var(--hat-h, 1.18em);
   pointer-events: none;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45));
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .35));
 }
 
 html.xmas .logo .xmas-hat svg { display: block; width: 100%; height: 100%; }
@@ -145,6 +161,18 @@ html.xmas .welcome-title {
   color: #ffe9ee;
 }
 html.xmas .welcome-icon { filter: drop-shadow(0 6px 18px rgba(255, 90, 110, .28)); }
+html.xmas .welcome-icon .xmas-app-icon {
+  display: block;
+  margin: 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 150, 160, .38), 0 10px 26px rgba(0, 0, 0, .38);
+}
+/* без хеллоуинского шрифта — только системная антиква */
+html.xmas .welcome-text,
+html.xmas .welcome-footer,
+html.xmas .welcome-btn { font-family: Georgia, 'Times New Roman', serif; }
 html.xmas .welcome-text { color: #e7bcc3; }
 html.xmas .welcome-footer { color: #c9919a; }
 

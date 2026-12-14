@@ -44,13 +44,9 @@
   if (welcomeM && !sessionStorage.getItem('togetherly_welcomed')) {
     welcomeM.classList.add('show');
   }
-  const wIcon = welcomeM?.querySelector('.welcome-icon svg');
+  const wIcon = welcomeM?.querySelector('.welcome-icon');
   if (wIcon) {
-    wIcon.innerHTML = '<rect width="56" height="56" rx="16" fill="#451521" stroke="#8a2d3d" stroke-width="1"/>' +
-      '<g stroke="#ffdfe4" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".95">' +
-      '<path d="M28 14v28M14 28h28M18.1 18.1l19.8 19.8M37.9 18.1L18.1 37.9"/>' +
-      '<path d="M28 18.4l-3-3M28 18.4l3-3M28 37.6l-3 3M28 37.6l3 3M18.4 28l-3-3M18.4 28l-3 3M37.6 28l3-3M37.6 28l3 3"/>' +
-      '</g>';
+    wIcon.innerHTML = '<img class="xmas-app-icon" src="/assets/logo-mark.png" width="56" height="56" alt="togetherly">';
   }
 
   /* ---------------- 1. Подложка: боке + сугробы ---------------- */
@@ -219,18 +215,38 @@
 
   /* ---------------- 5. Шапка Санты на логотип ---------------- */
   const HAT = `
-    <svg viewBox="0 0 52 44" fill="none" aria-hidden="true">
-      <ellipse cx="26" cy="38.2" rx="15" ry="3.2" fill="#2a0208" opacity=".22"/>
-      <path d="M12.5 28.6c.4-8.4 4.6-16.4 11.2-20.6 2-1.3 3.8-2 5.4-1.9 1.6.1 2.9.9 3.9 2.4 2.4 3.6 3.8 9.6 4.5 15.1.4 3 .6 5 .7 5Z" fill="#d8213c"/>
-      <path d="M14.4 27c1-7 4.6-13.4 10.2-17 1.2-.8 2.2-1.2 3.1-1.2-2 3-4.6 5-6.2 8.6-1.2 2.7-1.8 6.2-2 9.6Z" fill="#ff6078" opacity=".42"/>
-      <circle cx="28.5" cy="6.3" r="4.4" fill="#fff3f4"/>
-      <rect x="7.5" y="27.4" width="36" height="8.4" rx="4.2" fill="#fff6f7"/>
-      <rect x="7.5" y="27.4" width="36" height="8.4" rx="4.2" fill="url(#hatShade)"/>
+    <svg viewBox="0 0 56 46" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="hatShade" x1="0" y1="27.4" x2="0" y2="35.8" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#c9304a" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <linearGradient id="xmasHatCone" x1="15" y1="6" x2="41" y2="33" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ff8b9a"/><stop offset=".3" stop-color="#f43a56"/>
+          <stop offset=".72" stop-color="#d11434"/><stop offset="1" stop-color="#a30a22"/>
         </linearGradient>
+        <linearGradient id="xmasHatBrim" x1="28" y1="30.2" x2="28" y2="39.6" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#fffdfd"/><stop offset=".5" stop-color="#fcf2f4"/><stop offset="1" stop-color="#e7d5da"/>
+        </linearGradient>
+        <radialGradient id="xmasHatPom" cx="10.6" cy="6.6" r="6.2" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffffff"/><stop offset=".55" stop-color="#fff9fa"/><stop offset="1" stop-color="#e2cbd1"/>
+        </radialGradient>
+        <filter id="xmasHatShadow" x="2" y="38" width="52" height="8" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="1.6"/>
+        </filter>
+        <clipPath id="xmasHatClip">
+          <path d="M14.4 31.4c1.1-8.4 3.3-15.1-.3-20.2 3.5-2 7.2-.3 9.9 3.2 2.4 3.1 5.4 6.2 8.9 9.2 3.4 2.9 6.6 5.4 9.9 7.8-9.6.6-18.8.4-28.4 0Z"/>
+        </clipPath>
       </defs>
+      <ellipse cx="28" cy="42.4" rx="16.4" ry="2.2" fill="#3a0710" opacity=".26" filter="url(#xmasHatShadow)"/>
+      <path d="M14.4 31.4c1.1-8.4 3.3-15.1-.3-20.2 3.5-2 7.2-.3 9.9 3.2 2.4 3.1 5.4 6.2 8.9 9.2 3.4 2.9 6.6 5.4 9.9 7.8-9.6.6-18.8.4-28.4 0Z" fill="url(#xmasHatCone)" stroke="#8c0a1f" stroke-opacity=".3" stroke-width=".45"/>
+      <g clip-path="url(#xmasHatClip)">
+        <path d="M16 30.6c1.2-6.2 2.6-11.4.4-16.2 2.7.3 5 2.4 7.1 5 3.9 4.7 7.3 8.2 12.5 11.3-6.6.4-13 .4-20-.1Z" fill="#fff" opacity=".16"/>
+        <path d="M12.6 10.8c2.4-1.9 5.4-1.2 7.8 1 1.5 1.4 2.7 3 3.8 4.6-1.9-1.1-3.6-2-5.4-2.2-2.4-.3-4.6.4-6.4 2-.5-.9-.6-1.6-.3-2.3.2-.8 0-2 .5-3.1Z" fill="#ffa3b0" opacity=".4"/>
+        <path d="M9.6 32.4c3.4-6.4 5.9-12.7 5.3-19.1 3.2 2.8 6 6.5 8.7 9.9 2.6 3.3 5.1 6.1 8.5 9.2-7.5-.1-15-.1-22.5 0Z" fill="#8f0a1e" opacity=".1"/>
+        <path d="M13.6 12.6c3.9-.4 7.2 1.4 10.4 4.4" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+      <rect x="8.2" y="30.4" width="39.6" height="8.8" rx="4.4" fill="url(#xmasHatBrim)" stroke="#a97c87" stroke-opacity=".42" stroke-width=".55"/>
+      <rect x="9.2" y="31" width="37.6" height="2.9" rx="1.45" fill="#fff" opacity=".92"/>
+      <rect x="9.2" y="36" width="37.6" height="2.6" rx="1.3" fill="#b98c97" opacity=".34"/>
+      <circle cx="12.6" cy="10.2" r="5.9" fill="url(#xmasHatPom)" stroke="#bd97a0" stroke-opacity=".45" stroke-width=".5"/>
+      <circle cx="10.8" cy="8.2" r="2.1" fill="#fff" opacity=".9"/>
     </svg>`;
 
   const logo = document.querySelector('.logo');
@@ -241,6 +257,51 @@
     hat.innerHTML = HAT;
     logo.insertBefore(hat, logo.firstChild);
   }
+
+  /* шапка садится ровно на первую букву: меряем её «чернила» и задаём размеры в em */
+  const fitHat = () => {
+    if (!logo) return;
+    const hat = logo.querySelector('.xmas-hat');
+    if (!hat) return;
+    const first = (logo.textContent || '').trim().charAt(0);
+    if (!first) return;
+    const fs = parseFloat(getComputedStyle(logo).fontSize) || 33;
+    const ctx = fitHat._ctx || (fitHat._ctx = document.createElement('canvas').getContext('2d'));
+    if (!ctx) return;
+    ctx.font = '700 ' + fs + 'px "Xmas Logo", Georgia, serif';
+    const m = ctx.measureText(first);
+    if (!m || !m.actualBoundingBoxAscent || !m.actualBoundingBoxRight) return;
+    // line-height: 1 — считаем положение базовой линии и верха чернил буквы
+    const inkTop = (fs - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2
+      + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
+    const inkLeft = -m.actualBoundingBoxLeft;
+    const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const brim = inkW * 1.52;
+    const W = brim * 56 / 39.6;                 // поля шляпы шире буквы
+    const H = W * 46 / 56;
+    const left = inkLeft + inkW / 2 - W / 2 - 0.6;  // чуть левее — шапка свисает влево
+    const top = inkTop + 2 - H * (39.2 / 46);        // поля ложатся на верх буквы
+    logo.style.setProperty('--hat-w', (W / fs).toFixed(3) + 'em');
+    logo.style.setProperty('--hat-h', (H / fs).toFixed(3) + 'em');
+    logo.style.setProperty('--hat-x', (left / fs).toFixed(3) + 'em');
+    logo.style.setProperty('--hat-y', (top / fs).toFixed(3) + 'em');
+  };
+
+  // пока Cinzel не загрузился, в CSS уже стоят правильные em-значения —
+  // мерить раньше времени нельзя, иначе шапка прыгнет на метриках Georgia
+  const hatFontReady = () => !document.fonts || document.fonts.check('700 33px "Xmas Logo"');
+  if (hatFontReady()) fitHat();
+  if (document.fonts) {
+    document.fonts.load('700 33px "Xmas Logo"').then(() => {
+      if (hatFontReady()) fitHat();
+    }).catch(() => {});
+    document.fonts.ready.then(() => {
+      if (hatFontReady()) fitHat();
+    }).catch(() => {});
+  }
+  addEventListener('resize', () => {
+    if (hatFontReady()) fitHat();
+  }, { passive: true });
 
   /* ---------------- запуск ---------------- */
   resize();
