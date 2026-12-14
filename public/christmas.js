@@ -6,7 +6,10 @@
 (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('xmas') === 'off') return;
-  if (document.documentElement.classList.contains('xmas')) return;
+  // класс xmas ставится ранним inline-скриптом в <head>, чтобы не было вспышки
+  // базовых (хэллоуинских) шрифтов до отрисовки; здесь только защита от двойного запуска
+  if (window.__xmasDecorInit) return;
+  window.__xmasDecorInit = true;
   const html = document.documentElement;
   html.classList.add('xmas');
 
