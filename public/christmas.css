@@ -377,6 +377,7 @@ html.xmas [data-badge="boo"] { display: none !important; }
 
 /* ---------- снежные сугробы внизу ---------- */
 
+/* снег закреплён внизу экрана и виден всегда, а не только у конца страницы */
 /* контент всегда выше сугробов: снег живёт на фоне, а не под кнопками */
 html.xmas .auth-wrap,
 html.xmas .lobby,
@@ -385,22 +386,35 @@ html.xmas .container {
   z-index: 2;
 }
 
-/* запас снизу, чтобы сугробы не наезжали на футер и кнопки */
-html.xmas #lobby .container { padding-bottom: 156px; }
+/* запас снизу, чтобы на последнем экране сугробы не накрывали футер и кнопки */
+html.xmas #lobby .container { padding-bottom: 168px; }
+
+/* версия сайта лежит прямо на снегу — светлая плашка, чтобы читалась */
+html.xmas #appVersion {
+  color: #7d1226;
+  background: rgba(255, 250, 251, .55);
+  padding: 1px 7px;
+  border-radius: 999px;
+  text-shadow: none;
+}
 
 .xmas-hills {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 128px;
+  height: 112px;
   z-index: 0;
+  opacity: 1;
   pointer-events: none;
   overflow: hidden;
   /* мягкое растворение верхней кромки, чтобы не было жёсткой линии */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 100%);
 }
+
+/* на лендинге сугробы лежат поверх контента: текст выезжает из-за снега при прокрутке */
+html.xmas.xmas-lobby .xmas-hills { z-index: 4; }
 
 .xmas-hills::before {
   content: "";
@@ -636,10 +650,10 @@ html.xmas #lobby .container { padding-bottom: 156px; }
   .xmas-bulb { width: 12px; height: 14px; margin-left: -6px; transform-origin: 50% -2px; }
   .xmas-bulb::before { top: -6px; width: 7px; height: 6px; margin-left: -3.5px; }
   .xmas-bulb::after { top: -10px; width: 4px; height: 4px; margin-left: -2px; border-width: 1.2px; }
-  .xmas-hills { height: 100px; }
-  .xmas-hills .hills-back { height: 74px; bottom: 12px; }
-  .xmas-hills .hills-front { height: 64px; }
-  html.xmas #lobby .container { padding-bottom: 140px; }
+  .xmas-hills { height: 96px; }
+  .xmas-hills .hills-back { height: 70px; bottom: 12px; }
+  .xmas-hills .hills-front { height: 62px; }
+  html.xmas #lobby .container { padding-bottom: 132px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -723,8 +737,8 @@ html.xmas .xmas-note-stamp {
   position: absolute;
   top: 20px;
   right: 20px;
-  width: 66px;
-  padding: 8px 6px 6px;
+  width: 72px;
+  padding: 7px 6px 7px;
   text-align: center;
   background: #fffdf4;
   border: 1px dashed #c23a52;
@@ -741,9 +755,82 @@ html.xmas .xmas-note-stamp {
 
 html.xmas .xmas-note-stamp svg {
   display: block;
-  width: 34px;
-  height: 34px;
-  margin: 0 auto 4px;
+  width: 42px;
+  height: 48px;
+  margin: 0 auto 2px;
+}
+
+/* украшенная ёлка на марке: мягкое свечение и мерцающие шарики */
+html.xmas .xmas-note-tree {
+  animation: xmasTreeGlow 4.2s ease-in-out infinite;
+}
+
+@keyframes xmasTreeGlow {
+  0%, 100% { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .10)); }
+  50% { filter: drop-shadow(0 0 6px rgba(247, 191, 77, .5)); }
+}
+
+html.xmas .xmas-note-tree circle {
+  animation: xmasBauble 3s ease-in-out infinite;
+}
+
+html.xmas .xmas-note-tree circle:nth-of-type(2) { animation-delay: .45s; }
+html.xmas .xmas-note-tree circle:nth-of-type(3) { animation-delay: .9s; }
+html.xmas .xmas-note-tree circle:nth-of-type(4) { animation-delay: 1.35s; }
+html.xmas .xmas-note-tree circle:nth-of-type(5) { animation-delay: 1.8s; }
+
+@keyframes xmasBauble {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; }
+}
+
+/* год: 2026 <-> 2027 с плавным «перекатом» */
+html.xmas .xmas-note-year {
+  position: relative;
+  display: block;
+  height: 12px;
+  margin-top: 2px;
+  overflow: hidden;
+  font: 700 10px/12px Manrope, sans-serif;
+  letter-spacing: .16em;
+  color: #b3243c;
+}
+
+html.xmas .xmas-note-year > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform .72s cubic-bezier(.2, .85, .25, 1.18), opacity .48s ease, filter .48s ease;
+  will-change: transform, opacity;
+}
+
+html.xmas .xmas-note-year > span:last-child {
+  transform: translateY(130%) rotate(6deg);
+  opacity: 0;
+  filter: blur(2px);
+}
+
+html.xmas .xmas-note-stamp.year-next .xmas-note-year > span:first-child {
+  transform: translateY(-130%) rotate(-6deg);
+  opacity: 0;
+  filter: blur(2px);
+}
+
+html.xmas .xmas-note-stamp.year-next .xmas-note-year > span:last-child {
+  transform: translateY(0) rotate(0);
+  opacity: 1;
+  filter: none;
+}
+
+/* лёгкий «подскок» всей марки при смене года */
+html.xmas .xmas-note-stamp.year-next {
+  animation: xmasStampPop .8s ease;
+}
+
+@keyframes xmasStampPop {
+  0% { transform: rotate(7deg) scale(1); }
+  35% { transform: rotate(5.4deg) scale(1.055); }
+  100% { transform: rotate(7deg) scale(1); }
 }
 
 /* звёздочки */
@@ -865,12 +952,13 @@ html.xmas .xmas-note-bg.show .xmas-note-stamp { opacity: 1; }
       linear-gradient(90deg, transparent 0 30px, rgba(204, 74, 90, .30) 30px 32px, transparent 32px),
       repeating-linear-gradient(180deg, transparent 0 31px, rgba(126, 158, 202, .24) 31px 32px);
   }
-  html.xmas .xmas-note-title { font-size: 27px; padding-right: 58px; }
+  html.xmas .xmas-note-title { font-size: 27px; padding-right: 66px; }
   html.xmas .xmas-note-title span { font-size: 24px; }
   html.xmas .xmas-note-text,
   html.xmas .xmas-note-sign { font-size: 19px; }
-  html.xmas .xmas-note-stamp { top: 12px; right: 12px; width: 56px; }
-  html.xmas .xmas-note-stamp svg { width: 28px; height: 28px; }
+  html.xmas .xmas-note-stamp { top: 12px; right: 12px; width: 64px; }
+  html.xmas .xmas-note-stamp svg { width: 36px; height: 41px; }
+  html.xmas .xmas-note-year { font-size: 9px; }
   html.xmas .xmas-note-tape { left: 24px; width: 78px; height: 24px; }
   html.xmas .xmas-note-btn { margin-top: 18px; padding: 14px; }
   html.xmas .xmas-note-ho { padding-right: 56px; letter-spacing: .26em; font-size: 10px; }
@@ -895,6 +983,10 @@ html.xmas .xmas-note-bg.show .xmas-note-stamp { opacity: 1; }
   html.xmas .xmas-note-stamp { opacity: 1; transform: none; }
   html.xmas .xmas-note-sign { transform: rotate(-1.2deg); }
   html.xmas .xmas-note-star { animation: none; }
+  html.xmas .xmas-note-tree,
+  html.xmas .xmas-note-tree circle,
+  html.xmas .xmas-note-stamp.year-next { animation: none; }
+  html.xmas .xmas-note-year > span { transition: none; }
 }
 
 /* ============================================================

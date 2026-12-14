@@ -56,13 +56,12 @@
   decor.setAttribute('aria-hidden', 'true');
   // сугробы — только на лендинге/авторизации, в комнате они перекрывают чат
   const HILLS = `
-    <div class="xmas-hills">
       <svg class="hills-back" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="xhBack" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffdfe7" stop-opacity=".6"/>
-            <stop offset=".55" stop-color="#f7c9d4" stop-opacity=".38"/>
-            <stop offset="1" stop-color="#eeadbd" stop-opacity=".16"/>
+            <stop offset="0" stop-color="#ffe3ea"/>
+            <stop offset=".55" stop-color="#f9d0da"/>
+            <stop offset="1" stop-color="#f2bccb"/>
           </linearGradient>
         </defs>
         <path fill="url(#xhBack)" d="M0,68 C80,46 150,58 240,66 C330,74 390,34 490,34 C590,34 640,64 740,66 C840,68 900,30 1000,30 C1100,30 1160,60 1260,62 C1340,64 1390,48 1440,44 L1440,120 L0,120 Z"/>
@@ -70,37 +69,30 @@
       <svg class="hills-front" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="xhFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
-            <stop offset=".45" stop-color="#fff9fa" stop-opacity=".94"/>
-            <stop offset="1" stop-color="#ffe6ec" stop-opacity=".82"/>
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset=".45" stop-color="#fffafa"/>
+            <stop offset="1" stop-color="#ffeaf0"/>
           </linearGradient>
         </defs>
         <path fill="url(#xhFront)" d="M0,70 C90,52 170,62 270,70 C370,78 430,40 540,38 C650,36 700,68 810,72 C920,76 970,42 1080,40 C1190,38 1250,66 1350,70 C1390,71 1420,66 1440,62 L1440,130 L0,130 Z"/>
       </svg>
-      <div class="hills-sparkle"></div>
-    </div>`;
-  decor.innerHTML = (document.getElementById('lobby') ? HILLS : '');
+      <div class="hills-sparkle"></div>`;
+  decor.innerHTML = '';
   document.body.appendChild(decor);
 
-  /* сугробы проявляются только у конца страницы, чтобы не наезжать на кнопки */
-  const hillsEl = decor.querySelector('.xmas-hills');
-  if (hillsEl) {
-    const syncHills = () => {
-      const lobby = document.getElementById('lobby');
-      if (lobby && !lobby.classList.contains('show')) {
-        // на экране входа карточка непрозрачная — снег просто фон
-        hillsEl.style.opacity = '1';
-        return;
-      }
-      const doc = document.documentElement;
-      const extra = doc.scrollHeight - innerHeight;
-      const dist = Math.max(0, extra - scrollY);
-      hillsEl.style.opacity = String(extra < 120 ? 1 : Math.max(0, Math.min(1, 1 - dist / 90)));
-    };
-    syncHills();
-    addEventListener('scroll', syncHills, { passive: true });
-    addEventListener('resize', syncHills);
-    if (window.ResizeObserver) new ResizeObserver(syncHills).observe(document.body);
+  // сугробы лежат поверх страницы (fixed) на лендинге и всегда видны;
+  // на экране входа они уходят за карточку, чтобы не закрывать форму
+  const hills = document.createElement('div');
+  if (document.getElementById('lobby')) {
+    hills.className = 'xmas-hills';
+    hills.setAttribute('aria-hidden', 'true');
+    hills.innerHTML = HILLS;
+    document.body.appendChild(hills);
+
+    const lobbyRef = document.getElementById('lobby');
+    const syncHillsLayer = () => html.classList.toggle('xmas-lobby', lobbyRef.classList.contains('show'));
+    syncHillsLayer();
+    new MutationObserver(syncHillsLayer).observe(lobbyRef, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ---------------- 2. Снежинки-декор ---------------- */
@@ -316,11 +308,21 @@
       <div class="xmas-note">
         <span class="xmas-note-tape" aria-hidden="true"></span>
         <span class="xmas-note-stamp" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.2 8 9.1h2.3L6.6 13.7h3L5.3 18.9h13.4l-4.3-5.2h3l-3.7-4.6H16Z" fill="#1d6b45"/>
-            <rect x="11.1" y="18.6" width="1.8" height="3.2" rx=".6" fill="#8a5a2b"/>
+          <svg class="xmas-note-tree" viewBox="0 0 40 46" fill="none">
+            <path d="M20 1.5l1.7 3.5 3.8.5-2.8 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.8-2.6 3.8-.5z" fill="#f7bf4d" stroke="#d99a26" stroke-width=".6" stroke-linejoin="round"/>
+            <path d="M20 8.6 28.2 19H11.8Z" fill="#2f8a5b"/>
+            <path d="M20 14.8 31.4 27H8.6Z" fill="#25744b"/>
+            <path d="M20 21.6 34.6 36.6H5.4Z" fill="#1c5f3c"/>
+            <path d="M12.1 18.3c2.7 1.4 5.2 1.4 7.9 0 2.7-1.4 5.2-1.4 7.9 0" stroke="#f6d37c" stroke-width="1.15" stroke-linecap="round"/>
+            <path d="M9.4 26.3c3.2 1.7 6.4 1.7 9.6 0 3.2-1.7 6.4-1.7 9.6 0" stroke="#f6d37c" stroke-width="1.15" stroke-linecap="round"/>
+            <circle cx="13.6" cy="22.3" r="1.6" fill="#e0435f"/>
+            <circle cx="26.2" cy="21.9" r="1.45" fill="#8ec9ea"/>
+            <circle cx="20" cy="30.8" r="1.7" fill="#ffd76a"/>
+            <circle cx="15.3" cy="33.2" r="1.35" fill="#8ec9ea"/>
+            <circle cx="24.9" cy="33.6" r="1.35" fill="#e0435f"/>
+            <rect x="18.5" y="36.2" width="3" height="4.4" rx="1.2" fill="#8a5a2b"/>
           </svg>
-          2026
+          <span class="xmas-note-year"><span>2026</span><span>2027</span></span>
         </span>
         <span class="xmas-note-star" style="top:15%;left:17%" aria-hidden="true">✦</span>
         <span class="xmas-note-star" style="bottom:24%;left:5%;animation-delay:1.2s" aria-hidden="true">✦</span>
@@ -342,9 +344,20 @@
     document.body.appendChild(noteBg);
 
     let noteOpen = false;
+    let yearTimer = null;
+    const yearStamp = noteBg.querySelector('.xmas-note-stamp');
+    const startYearCycle = () => {
+      if (yearTimer || reduceMotion || !yearStamp) return;
+      // раз в 3.2 с плавно меняем 2026 <-> 2027
+      yearTimer = setInterval(() => yearStamp.classList.toggle('year-next'), 3200);
+    };
+    const stopYearCycle = () => {
+      if (yearTimer) { clearInterval(yearTimer); yearTimer = null; }
+    };
     const closeNote = () => {
       if (!noteOpen) return;
       noteOpen = false;
+      stopYearCycle();
       noteBg.classList.remove('show');
       document.body.style.overflow = '';
       setTimeout(() => { if (!noteOpen) noteBg.remove(); }, 450);
@@ -354,6 +367,7 @@
       noteBg.classList.add('show');
       document.body.style.overflow = 'hidden';
       noteBg.querySelector('.xmas-note-btn')?.focus({ preventScroll: true });
+      startYearCycle();
     };
 
     noteBg.querySelector('.xmas-note-btn').addEventListener('click', closeNote);
