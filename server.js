@@ -25,9 +25,24 @@ const jwt = require('jsonwebtoken');
 const db = require('./db');
 const { sendVerifyCode, sendResetEmail, detectDevice, isEmailConfigured, getEmailStatus } = require('./email');
 
-const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
-if (!process.env.JWT_SECRET) {
-  console.warn('⚠️  JWT_SECRET не установлен — используется временный ключ: после рестарта все пользователи будут разлогинены. Задай JWT_SECRET в Environment.');
+// JWT_SECRET: постоянный ключ, чтобы сессии (в т.ч. админская) не слетали
+// после каждого рестарта. Если переменной окружения нет — храним ключ в data/
+// (папка в .gitignore, ключ не попадёт в репозиторий).
+let JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  const SECRET_FILE = path.join(__dirname, 'data', 'jwt-secret.txt');
+  try {
+    fs.mkdirSync(path.dirname(SECRET_FILE), { recursive: true });
+    if (fs.existsSync(SECRET_FILE)) JWT_SECRET = fs.readFileSync(SECRET_FILE, 'utf8').trim();
+    if (!JWT_SECRET) {
+      JWT_SECRET = crypto.randomBytes(32).toString('hex');
+      fs.writeFileSync(SECRET_FILE, JWT_SECRET, { mode: 0o600 });
+      console.log('[AUTH] создан постоянный ключ data/jwt-secret.txt');
+    }
+  } catch (e) {
+    JWT_SECRET = crypto.randomBytes(32).toString('hex');
+    console.warn('[AUTH] не удалось сохранить ключ сессий:', e.message);
+  }
 }
 const JWT_EXPIRES = '30d';
 

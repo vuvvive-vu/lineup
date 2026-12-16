@@ -310,7 +310,7 @@ async function refresh(){
     $('#updatedAt').textContent='Обновлено в '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     await refreshAccounts();
   }catch(e){
-    if(e.message==='auth'){ localStorage.removeItem('admin_token'); location.reload(); }
+    if(e.message==='auth') sessionExpired(true);
   }
 }
 
@@ -398,9 +398,14 @@ $('#bcForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const t=$('#bcText').value.trim();
   if(!t) return;
-  await fetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({text:t})});
-  $('#bcText').value='';
-  toast('Отправлено');
+  try{
+    await adminApi('/api/admin/broadcast',{method:'POST',body:JSON.stringify({text:t})});
+    $('#bcText').value='';
+    toast('Отправлено');
+  }catch(err){
+    if(err.message==='session') return;
+    alert('Не удалось отправить: '+err.message);
+  }
 });
 
 async function refreshAccounts(){
@@ -421,26 +426,64 @@ async function refreshAccounts(){
 }
 
 /* ---------- действия ---------- */
+function sessionExpired(silent){
+  if(refreshTimer){ clearInterval(refreshTimer); refreshTimer=null; }
+  localStorage.removeItem('admin_token');
+  if(silent){ location.reload(); return; }
+  alert('Сессия истекла (сервер перезапускался). Войди заново — действие не применилось.');
+  location.reload();
+}
+async function adminApi(url, opts={}){
+  const headers=Object.assign({'Content-Type':'application/json'}, opts.headers||{}, {Authorization:'Bearer '+token});
+  const r=await fetch(url, Object.assign({}, opts, {headers}));
+  let data=null;
+  try{ data=await r.json(); }catch{}
+  if(r.status===401){ sessionExpired(false); throw new Error('session'); }
+  if(!r.ok) throw new Error((data&&data.error)||('HTTP '+r.status));
+  return data;
+}
 async function closeRoom(code){
   if(!confirm(`Закрыть комнату ${code}?`)) return;
-  await fetch(`/api/admin/rooms/${code}/close`,{method:'POST',headers:{Authorization:'Bearer '+token}});
+  try{
+    await adminApi(`/api/admin/rooms/${code}/close`,{method:'POST'});
+    toast('Комната закрыта');
+  }catch(e){
+    if(e.message==='session') return;
+    if(/not found|не найдена/i.test(e.message)) toast('Комнаты уже нет');
+    else return alert('Не удалось закрыть комнату: '+e.message);
+  }
   refresh();
 }
 async function clearChat(code){
-  await fetch(`/api/admin/rooms/${code}/clear`,{method:'POST',headers:{Authorization:'Bearer '+token}});
+  try{
+    await adminApi(`/api/admin/rooms/${code}/clear`,{method:'POST'});
+    toast('Чат очищен');
+  }catch(e){
+    if(e.message==='session') return;
+    return alert('Не удалось очистить чат: '+e.message);
+  }
   refresh();
-  toast('Чат очищен');
 }
 async function kickUser(username){
   if(!confirm(`Кикнуть ${username}?`)) return;
-  await fetch(`/api/admin/users/${encodeURIComponent(username)}/kick`,{method:'POST',headers:{Authorization:'Bearer '+token}});
+  try{
+    await adminApi(`/api/admin/users/${encodeURIComponent(username)}/kick`,{method:'POST'});
+    toast('Кик: '+username);
+  }catch(e){
+    if(e.message==='session') return;
+    return alert('Не удалось кикнуть: '+e.message);
+  }
   refresh();
 }
 async function deleteAccount(id,username){
   if(!confirm(`Удалить аккаунт ${username}?`)) return;
-  const r=await fetch(`/api/admin/accounts/${id}`,{method:'DELETE',headers:{Authorization:'Bearer '+token}});
-  const j=await r.json();
-  if(!r.ok) return alert(j.error||'Ошибка');
+  try{
+    await adminApi(`/api/admin/accounts/${id}`,{method:'DELETE'});
+    toast('Аккаунт удалён');
+  }catch(e){
+    if(e.message==='session') return;
+    return alert('Не удалось удалить аккаунт: '+e.message);
+  }
   refresh();
 }
 async function copyRoom(code){
@@ -489,8 +532,12 @@ async function pickBadge(badge){
   await setBadges(pickerUserId,next,picker.dataset.active||next[0]||null);
 }
 async function setBadges(id,badges,activeBadge){
-  const r=await fetch(`/api/admin/accounts/${id}/badge`,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({badges,activeBadge})});
-  const j=await r.json(); if(!r.ok) return alert(j.error||'Ошибка');
+  try{
+    await adminApi(`/api/admin/accounts/${id}/badge`,{method:'PUT',body:JSON.stringify({badges,activeBadge})});
+  }catch(e){
+    if(e.message==='session') return;
+    return alert('Не удалось обновить бейджи: '+e.message);
+  }
   closeBadgePicker(); refresh(); toast('Бейджи обновлены');
 }
 $('#aLogout').onclick=()=>{ localStorage.removeItem('admin_token'); location.reload(); };
