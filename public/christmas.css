@@ -98,8 +98,8 @@ html.xmas .topbar {
   /* шапка едет вместе со страницей, как обычный текст: не отстаёт и не наезжает */
   position: absolute;
   height: 120px;
-  align-items: flex-end;
-  padding: 0 24px 10px;
+  align-items: center;
+  padding: 0 24px;
   border-bottom: 0;
   /* шапка без фона: фон один, без тёмных полос */
   background: transparent !important;
@@ -129,29 +129,39 @@ html.xmas .legal-wrap { padding-top: 132px; }
 
 html.xmas .logo {
   position: relative;
-  font-family: 'Xmas Logo', 'Xmas Display', Georgia, serif;
-  font-size: 33px;
-  font-weight: 700;
-  letter-spacing: .015em;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 2px 22px rgba(255, 80, 100, .38);
+  display: flex;
+  align-items: center;
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+  flex-shrink: 0;
 }
 
-/* шапка Санты: лежит на верхушке первой буквы, помпон свешивается влево.
-   Точные размеры и сдвиг считает christmas.js (fitHat) и кладёт в переменные;
-   значения по умолчанию — на случай, если шрифт ещё не загрузился. */
-html.xmas .logo .xmas-hat {
-  position: absolute;
-  top: var(--hat-y, -0.87em);
-  left: var(--hat-x, -0.40em);
-  width: var(--hat-w, 1.43em);
-  height: var(--hat-h, 1.18em);
-  pointer-events: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .35));
+html.xmas .logo .xmas-brand,
+html.xmas .logo.xmas-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: 14px;
+  transition: transform .15s ease, filter .15s ease;
 }
 
-html.xmas .logo .xmas-hat svg { display: block; width: 100%; height: 100%; }
+html.xmas .logo .xmas-brand:hover,
+html.xmas .logo.xmas-brand:hover { transform: translateY(-1px) scale(1.03); }
+html.xmas .logo .xmas-brand:active,
+html.xmas .logo.xmas-brand:active { transform: scale(.97); }
+
+html.xmas .logo .xmas-logo-img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 1px rgba(255, 150, 160, .45),
+    0 8px 20px rgba(0, 0, 0, .38);
+}
 
 /* окно приветствия — тоже рождественский почерк */
 html.xmas .welcome-title {
@@ -681,9 +691,9 @@ html.xmas.xmas-lobby .xmas-hills { z-index: 4; }
 }
 
 @media (max-width: 560px) {
-  html.xmas .topbar { height: 96px; padding: 0 16px 8px; }
+  html.xmas .topbar { height: 96px; padding: 0 16px; }
   html.xmas .room-layout { padding-top: 96px; }
-  html.xmas .logo { font-size: 28px; }
+  html.xmas .logo .xmas-logo-img { width: 40px; height: 40px; border-radius: 12px; }
   html.xmas .container { padding: 104px 16px 40px; }
   html.xmas .auth-wrap { padding: 112px 16px 24px; }
 
@@ -1162,6 +1172,30 @@ html.xmas .reaction-pill:hover { background: rgba(120, 22, 40, .65); border-colo
 html.xmas .side-card p,
 html.xmas .link-row input,
 html.xmas .typing { color: #c9919a; }
+
+/* «О комнате»: строки-факты вместо чёрных плашек */
+html.xmas .room-facts {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html.xmas .room-facts p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #d7a4ad;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+html.xmas .room-facts .rf-label {
+  color: #e7bcc3;
+  font-weight: 600;
+}
+html.xmas .room-facts #roomTitleAbout {
+  color: #fff;
+  font-weight: 600;
+}
 html.xmas .typing .dots i { background: #c9919a; }
 
 html.xmas .chat-input input {

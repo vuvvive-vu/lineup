@@ -153,19 +153,24 @@ let suppressSync=false; // prevent echo loop
 let lastHostMuted=null;
 let audioSyncPending=false;
 
+function hostLabel(h, display){
+  if(!h) return '—';
+  if(String(h).startsWith('guest:')) return display || 'гость';
+  return h;
+}
 async function loadRoom(){
   const r=await fetch('/api/rooms/'+code);
   if(!r.ok){ alert('Комната не найдена'); location.href='/'; return;}
   room=await r.json();
   host=room.host;
-  document.getElementById('roomTitleTop').textContent=room.title;
+  document.getElementById('roomTitleAbout').textContent=room.title || 'Без названия';
   const roomCodeTop=document.getElementById('roomCodeTop');
   if(roomCodeTop) roomCodeTop.textContent=room.code;
   codeBox.textContent=room.code;
   linkBox.value=location.origin+'/room.html?code='+room.code;
-  document.getElementById('roomInfo').textContent=`Видео: ${room.videoUrl}`;
+  document.getElementById('roomInfo').textContent=room.videoUrl;
   document.getElementById('platformBadge').textContent=room.platform.toUpperCase();
-  document.getElementById('hostBadge').textContent='Хост: '+room.host;
+  document.getElementById('hostBadge').textContent=hostLabel(room.host);
 
   let src=room.embedUrl;
   const raw=room.videoUrl||src;
@@ -291,7 +296,7 @@ function renderParticipants(users,h){
   const hostUser = users.find(x => (typeof x==='string' ? x : x.username) === host);
   if (hostUser) hostName = typeof hostUser==='object' ? (hostUser.displayName||hostUser.username||'') : hostUser;
   const hostBadgeEl = document.getElementById('hostBadge');
-  if (hostBadgeEl && host) hostBadgeEl.textContent='Хост: '+(hostName||host);
+  if (hostBadgeEl && host) hostBadgeEl.textContent=hostLabel(host, hostName);
   updateHostUI();
   participantsList.innerHTML='';
   pCount.textContent=`• ${users.length}`;
@@ -685,7 +690,8 @@ function connect(){
     }
     if(data.type==='host_change'){
       host=data.newHost;
-      document.getElementById('hostBadge').textContent='Хост: '+data.newHost;
+      hostName='';
+      document.getElementById('hostBadge').textContent=hostLabel(data.newHost);
       updateHostUI();
     }
     if(data.type==='user_join'){}

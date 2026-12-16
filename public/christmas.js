@@ -249,59 +249,36 @@
       <circle cx="10.8" cy="8.2" r="2.1" fill="#fff" opacity=".9"/>
     </svg>`;
 
-  const logo = document.querySelector('.logo');
-  if (logo && !logo.querySelector('.xmas-hat')) {
-    const hat = document.createElement('span');
-    hat.className = 'xmas-hat';
-    hat.setAttribute('aria-hidden', 'true');
-    hat.innerHTML = HAT;
-    logo.insertBefore(hat, logo.firstChild);
-  }
-
-  /* шапка садится ровно на первую букву: меряем её «чернила» и задаём размеры в em */
-  const fitHat = () => {
-    if (!logo) return;
-    const hat = logo.querySelector('.xmas-hat');
-    if (!hat) return;
-    const first = (logo.textContent || '').trim().charAt(0);
-    if (!first) return;
-    const fs = parseFloat(getComputedStyle(logo).fontSize) || 33;
-    const ctx = fitHat._ctx || (fitHat._ctx = document.createElement('canvas').getContext('2d'));
-    if (!ctx) return;
-    ctx.font = '700 ' + fs + 'px "Xmas Logo", Georgia, serif';
-    const m = ctx.measureText(first);
-    if (!m || !m.actualBoundingBoxAscent || !m.actualBoundingBoxRight) return;
-    // line-height: 1 — считаем положение базовой линии и верха чернил буквы
-    const inkTop = (fs - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2
-      + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
-    const inkLeft = -m.actualBoundingBoxLeft;
-    const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-    const brim = inkW * 1.52;
-    const W = brim * 56 / 39.6;                 // поля шляпы шире буквы
-    const H = W * 46 / 56;
-    const left = inkLeft + inkW / 2 - W / 2 - 0.6;  // чуть левее — шапка свисает влево
-    const top = inkTop + 2 - H * (39.2 / 46);        // поля ложатся на верх буквы
-    logo.style.setProperty('--hat-w', (W / fs).toFixed(3) + 'em');
-    logo.style.setProperty('--hat-h', (H / fs).toFixed(3) + 'em');
-    logo.style.setProperty('--hat-x', (left / fs).toFixed(3) + 'em');
-    logo.style.setProperty('--hat-y', (top / fs).toFixed(3) + 'em');
+  /* Логотип в шапке: вместо надписи «togetherly» — картинка с закруглёнными краями.
+     Клик по логотипу всегда ведёт на главную; работает на всех страницах. */
+  const LOGO_SRC = '/assets/logo-mark.png';
+  const makeLogoImg = () => {
+    const img = document.createElement('img');
+    img.className = 'xmas-logo-img';
+    img.src = LOGO_SRC;
+    img.alt = 'togetherly';
+    img.width = 48;
+    img.height = 48;
+    img.decoding = 'async';
+    return img;
   };
-
-  // пока Cinzel не загрузился, в CSS уже стоят правильные em-значения —
-  // мерить раньше времени нельзя, иначе шапка прыгнет на метриках Georgia
-  const hatFontReady = () => !document.fonts || document.fonts.check('700 33px "Xmas Logo"');
-  if (hatFontReady()) fitHat();
-  if (document.fonts) {
-    document.fonts.load('700 33px "Xmas Logo"').then(() => {
-      if (hatFontReady()) fitHat();
-    }).catch(() => {});
-    document.fonts.ready.then(() => {
-      if (hatFontReady()) fitHat();
-    }).catch(() => {});
-  }
-  addEventListener('resize', () => {
-    if (hatFontReady()) fitHat();
-  }, { passive: true });
+  document.querySelectorAll('.logo').forEach(logo => {
+    if (logo.querySelector('.xmas-logo-img')) return;
+    if (logo.tagName === 'A') {
+      logo.setAttribute('href', '/');
+      logo.setAttribute('aria-label', 'togetherly — на главную');
+      logo.replaceChildren(makeLogoImg());
+      logo.classList.add('xmas-brand');
+    } else {
+      const link = document.createElement('a');
+      link.className = 'xmas-brand';
+      link.href = '/';
+      link.setAttribute('aria-label', 'togetherly — на главную');
+      link.appendChild(makeLogoImg());
+      logo.replaceChildren(link);
+      logo.classList.add('xmas-brand-wrap');
+    }
+  });
 
   /* ---------------- запуск ---------------- */
   resize();
