@@ -2,7 +2,7 @@ const params = new URLSearchParams(location.search);
 const code = (params.get('code')||'').toUpperCase();
 if(!code) location.href='/';
 const token = localStorage.getItem('rave_token');
-const me = localStorage.getItem('rave_user')||'гость';
+let me = localStorage.getItem('rave_user')||'гость';
 if(!token) location.href='/?needAuth=1';
 
 const BADGE_PRESETS_CLIENT_R = {
@@ -138,13 +138,15 @@ const codeBox=document.getElementById('codeBox');
 const linkBox=document.getElementById('linkBox');
 const participantsList=document.getElementById('participantsList');
 const pCount=document.getElementById('pCount');
+const bansCount=document.getElementById('bansCount');
 const hostHint=document.getElementById('hostHint');
 const typingEl=document.getElementById('typing');
 let currentAvatar=localStorage.getItem('rave_ava')||'😎';
 let currentBio=localStorage.getItem('rave_bio')||'';
 
-let room=null, ws=null, host=null;
+let room=null, ws=null, host=null, hostName='';
 let roomBans=[];
+let roomBanNames={};
 let iframe=null;
 let vkPlayer=null, ytPlayer=null, ytReady=false;
 let suppressSync=false; // prevent echo loop
@@ -240,7 +242,7 @@ function updateHostUI(){
       hostHint.textContent='Ты — хост 👑 Видео синхронно у всех — управляй плеером как обычно';
       hostHint.classList.remove('guest');
     } else {
-      hostHint.textContent=`Управляет хост 👑 ${host} — у тебя тот же момент что и у него`;
+      hostHint.textContent=`Управляет хост 👑 ${hostName || host} — у тебя тот же момент что и у него`;
       hostHint.classList.add('guest');
     }
   }
@@ -286,6 +288,10 @@ function renderParticipants(users,h){
   users = [...new Map(users.map(u=>[typeof u==='string'?u:u.username, u])).values()];
   // if usersDetailed provided, build map
   // users may be array of strings or objects; handled in caller
+  const hostUser = users.find(x => (typeof x==='string' ? x : x.username) === host);
+  if (hostUser) hostName = typeof hostUser==='object' ? (hostUser.displayName||hostUser.username||'') : hostUser;
+  const hostBadgeEl = document.getElementById('hostBadge');
+  if (hostBadgeEl && host) hostBadgeEl.textContent='Хост: '+(hostName||host);
   updateHostUI();
   participantsList.innerHTML='';
   pCount.textContent=`• ${users.length}`;
@@ -309,7 +315,7 @@ function renderParticipants(users,h){
     d.innerHTML=`<div class="ava" style="${avaStyle}">${avaHtml}</div><div class="name" style="display:flex;flex-direction:column;line-height:1.2;"><span>${escapeHtml(display)}</span>${handleHtml}</div>${banBtn}${isHost?'<span class="crown">👑</span>':''}`;
     if(canBan){
       const btn=d.querySelector('.ban-btn');
-      btn.onclick=(e)=>{ e.stopPropagation(); if(confirm('Забанить '+uname+'?')){ ws.send(JSON.stringify({type:'ban',username:uname})); } };
+      btn.onclick=(e)=>{ e.stopPropagation(); if(confirm('Забанить '+display+'?')){ ws.send(JSON.stringify({type:'ban',username:uname,displayName:display})); } };
     }
     participantsList.appendChild(d);
   });
@@ -318,14 +324,15 @@ function renderBans(){
   const el=document.getElementById('bansList');
   const card=document.getElementById('bansCard');
   if(!el||!card) return;
+  if(bansCount) bansCount.textContent=`• ${roomBans.length}`;
   if(me!==host||roomBans.length===0){ card.style.display='none'; return; }
   card.style.display='';
   el.innerHTML='';
   roomBans.forEach(u=>{
+    const label = roomBanNames[u] || u;
     const d=document.createElement('div');
-    d.className='participant';
-    d.style.justifyContent='space-between';
-    d.innerHTML=`<div style="display:flex;align-items:center;gap:8px;"><div class="ava" style="background:#1a0f0f;color:#ff3b30;border-color:#3a2020;">🚫</div><div class="name" style="color:#ff8a8a;">${escapeHtml(u)}</div></div><button class="icon-btn" style="font-size:11px;padding:4px 10px;background:#0a0a0a;color:#fff;border:1px solid #1e1e1e;">Разбанить</button>`;
+    d.className='participant banned';
+    d.innerHTML=`<div class="ava" aria-hidden="true">🚫</div><div class="name">${escapeHtml(label)}</div><button type="button" class="icon-btn unban-btn">Разбанить</button>`;
     d.querySelector('button').onclick=()=>{ ws.send(JSON.stringify({type:'unban',username:u})); };
     el.appendChild(d);
   });
@@ -653,8 +660,10 @@ function connect(){
   ws.onmessage=e=>{
     const data=JSON.parse(e.data);
     if(data.type==='init'){
+      if(data.me) me=data.me;
       host=data.host||data.room?.host||host;
       roomBans=data.bans||[];
+      roomBanNames=data.banNames||{};
       // build avatar map from init
       if(data.messages){
         data.messages.forEach(m=>{ if(m.avatar) presenceAvatars[m.username]=m.avatar; });
@@ -693,10 +702,12 @@ function connect(){
     }
     if(data.type==='user_banned'){
       if(!roomBans.includes(data.username)) roomBans.push(data.username);
+      if(data.displayName) roomBanNames[data.username]=data.displayName;
       renderBans();
     }
     if(data.type==='user_unbanned'){
       roomBans=roomBans.filter(u=>u!==data.username);
+      delete roomBanNames[data.username];
       renderBans();
     }
     if(data.type==='typing'){

@@ -1,1 +1,43 @@
-{}
+{
+  "437375": {
+    "code": "437375",
+    "title": "UI bans",
+    "platform": "youtube",
+    "videoUrl": "https://youtu.be/dQw4w9WgXcQ",
+    "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1",
+    "host": "guest:mxptp8bz0iclpt",
+    "createdAt": "2026-12-16T07:42:47.667Z",
+    "messages": [
+      {
+        "username": "Togetherly System",
+        "text": "Поддержите проект подпиской на телеграм канал t.me/togetherlyonl\n\nПриятного просмотра!🎬",
+        "ts": 1797406967667,
+        "system": true
+      }
+    ],
+    "bans": [
+      "vanya"
+    ],
+    "banNames": {
+      "vanya": "vanya"
+    }
+  },
+  "502315": {
+    "code": "502315",
+    "title": "UI bans",
+    "platform": "youtube",
+    "videoUrl": "https://youtu.be/dQw4w9WgXcQ",
+    "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1",
+    "host": "guest:mxptqae83h50ct",
+    "createdAt": "2026-12-16T07:43:36.995Z",
+    "messages": [
+      {
+        "username": "Togetherly System",
+        "text": "Поддержите проект подпиской на телеграм канал t.me/togetherlyonl\n\nПриятного просмотра!🎬",
+        "ts": 1797407016995,
+        "system": true
+      }
+    ],
+    "bans": []
+  }
+}

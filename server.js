@@ -986,7 +986,7 @@ app.post('/api/rooms', async (req, res) => {
   do { code = genCode(); } while (rooms[code]);
   const room = {
     code, title: title?.trim() || 'Без названия', platform, videoUrl, embedUrl,
-    host: user.username, createdAt: new Date().toISOString(),
+    host: user.username || ('guest:' + user.id), createdAt: new Date().toISOString(),
     messages: [{ username: 'Togetherly System', text: 'Поддержите проект подпиской на телеграм канал t.me/togetherlyonl\n\nПриятного просмотра!🎬', ts: Date.now(), system: true }],
     bans: []
   };
@@ -1240,7 +1240,7 @@ wss.on('connection', async (ws, req) => {
     }
     enriched.push({ ...m, avatar: ava });
   }
-  ws.send(JSON.stringify({ type: 'init', room: rooms[code], host: rooms[code].host, messages: enriched, bans: rooms[code].bans || [] }));
+  ws.send(JSON.stringify({ type: 'init', room: rooms[code], host: rooms[code].host, me: ws.username, messages: enriched, bans: rooms[code].bans || [], banNames: rooms[code].banNames || {} }));
   broadcast(code, { type: 'user_join', username: ws.username, avatar: ws.avatar, count: clients.size }, ws);
   const presenceUsers = uniquePresence(clients);
   broadcast(code, { type: 'presence', users: presenceUsers.map(u => u.username), usersDetailed: presenceUsers, count: presenceUsers.length, host: rooms[code].host });
@@ -1293,10 +1293,14 @@ wss.on('connection', async (ws, req) => {
         const target = (msg.username || '').trim();
         if (!target || target === ws.username) return;
         if (!rooms[code].bans) rooms[code].bans = [];
-        if (!rooms[code].bans.includes(target)) {
-          rooms[code].bans.push(target);
-          saveJson(ROOMS_FILE, rooms);
+        const isNewBan = !rooms[code].bans.includes(target);
+        if (isNewBan) rooms[code].bans.push(target);
+        const banLabel = String(msg.displayName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (banLabel) {
+          if (!rooms[code].banNames) rooms[code].banNames = {};
+          rooms[code].banNames[target] = banLabel;
         }
+        if (isNewBan || banLabel) saveJson(ROOMS_FILE, rooms);
         const set = roomClients.get(code);
         if (set) {
           for (const c of set) {
@@ -1305,7 +1309,7 @@ wss.on('connection', async (ws, req) => {
             }
           }
         }
-        broadcast(code, { type: 'user_banned', username: target, by: ws.username });
+        broadcast(code, { type: 'user_banned', username: target, displayName: banLabel || target, by: ws.username });
       }
       if (msg.type === 'unban') {
         if (ws.username !== rooms[code].host) {
@@ -1316,6 +1320,7 @@ wss.on('connection', async (ws, req) => {
         if (!target) return;
         if (!rooms[code].bans) rooms[code].bans = [];
         rooms[code].bans = rooms[code].bans.filter(u => u !== target);
+        if (rooms[code].banNames) delete rooms[code].banNames[target];
         saveJson(ROOMS_FILE, rooms);
         broadcast(code, { type: 'user_unbanned', username: target, by: ws.username });
       }

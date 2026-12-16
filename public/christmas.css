@@ -1106,6 +1106,57 @@ html.xmas .side-card:hover,
 html.xmas .participant:hover,
 html.xmas .player:hover { border-color: rgba(255, 130, 140, .34); }
 
+/* забаненные: та же геометрия строки, что и у участников */
+html.xmas #bansCard .participant {
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+html.xmas #bansCard .participant .ava {
+  background: rgba(255, 76, 98, .16);
+  border-color: rgba(255, 130, 140, .38);
+  color: #ff8d9c;
+  font-size: 14px;
+  line-height: 1;
+}
+html.xmas #bansCard .participant .name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #ffb3bd;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.xmas #bansCard .participant .unban-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 130, 140, .42);
+  background: rgba(255, 130, 140, .12);
+  color: #ffe1e6;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+}
+html.xmas #bansCard .participant .unban-btn:hover {
+  background: rgba(255, 130, 140, .24);
+  border-color: rgba(255, 165, 175, .7);
+  color: #fff;
+}
+html.xmas #bansCard .participant .unban-btn:active { transform: scale(.96); }
+
 html.xmas .reaction-pill:hover { background: rgba(120, 22, 40, .65); border-color: rgba(255, 130, 140, .4); }
 
 html.xmas .side-card p,
