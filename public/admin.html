@@ -20,50 +20,169 @@
 <link rel="stylesheet" href="/style.css"/>
 <link rel="stylesheet" href="/christmas.css" />
 <style>
-.admin-wrap{max-width:900px;margin:0 auto;padding:24px 20px;}
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
-@media(max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+/* ---------- каркас ---------- */
+.admin-wrap{max-width:980px;margin:0 auto;padding:84px 20px 48px;}
+.admin-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.admin-head h2{font-size:24px;font-weight:800;letter-spacing:-.03em;}
+.admin-sub{font-size:12px;color:#8a8a8a;margin-top:3px;}
+.admin-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c98a94;border:1px solid rgba(255,130,140,.28);border-radius:999px;padding:4px 10px;}
+
+/* ---------- предупреждения ---------- */
+.warn{display:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;font-size:12.5px;line-height:1.5;border:1px solid #6b2a2a;background:#1a0f0f;color:#ff9d9d;}
+.warn.warn-amber{border-color:#3a2a10;background:#1a1206;color:#ffb86b;}
+.warn code{font-size:11.5px;}
+
+/* ---------- статистика ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px;}
 .stat{background:#0a0a0a;border:1px solid #1e1e1e;border-radius:16px;padding:14px;text-align:center;}
-.stat b{font-size:22px;display:block;}
-.stat span{font-size:11px;color:#8a8a8a;text-transform:uppercase;letter-spacing:.04em;}
-.admin-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
-.admin-table th{color:#8a8a8a;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid #1e1e1e;font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
-.admin-table td{padding:9px 10px;border-bottom:1px solid #0f0f0f;vertical-align:middle;}
-.pill{font-size:11px;padding:4px 8px;border-radius:999px;background:#1a1a1a;border:1px solid #232323;}
-.admin-plus{width:28px;height:28px;border-radius:999px;border:1px solid #232323;background:#111;color:#8a8a8a;display:grid;place-items:center;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;}
-.admin-plus:hover{background:#1a1a1a;color:#fff;border-color:#333;transform:scale(1.06);}
+.stat b{font-size:24px;display:block;line-height:1.15;}
+.stat span{font-size:10.5px;color:#8a8a8a;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ---------- карточки ---------- */
+.side-card{margin-top:14px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.card-head h4{margin:0;}
+.count{font-size:11.5px;font-weight:600;color:#8a8a8a;margin-left:6px;}
+.mini-search{background:#0a0a0a;border:1px solid #1e1e1e;border-radius:999px;padding:8px 14px;color:#fff;font-size:12.5px;outline:none;font-family:inherit;width:220px;max-width:100%;transition:border-color .15s;}
+.mini-search:focus{border-color:#9a3042;}
+.mini-search::placeholder{color:#6a6a6a;}
+
+/* ---------- broadcast ---------- */
+.bc-form{display:flex;gap:8px;margin-top:10px;}
+.bc-input{flex:1;min-width:0;background:#000;border:1px solid #1e1e1e;color:#fff;padding:10px 14px;border-radius:999px;outline:none;font-size:13px;font-family:inherit;}
+.bc-input:focus{border-color:#9a3042;}
+
+/* ---------- таблицы ---------- */
+.admin-table{width:100%;border-collapse:collapse;font-size:13px;}
+.admin-table th{color:#8a8a8a;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid #1e1e1e;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.admin-table td{padding:10px;border-bottom:1px solid #0f0f0f;vertical-align:middle;}
+.admin-table tr:last-child td{border-bottom:0;}
+.room-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;font-weight:700;font-size:13px;cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .15s,color .15s;}
+.room-code:hover{color:#fff;border-bottom-color:rgba(255,255,255,.35);}
+.pill{display:inline-block;font-size:11px;padding:4px 8px;border-radius:999px;background:#1a1a1a;border:1px solid #232323;white-space:nowrap;}
+.muted{color:#6a6a6a;font-size:11px;}
+.cell-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.pills:empty{display:none;}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.cell-wrap{white-space:normal;word-break:break-word;}
+.cell-bio{color:#8a8a8a;font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cell-date{font-size:11px;color:#6a6a6a;white-space:nowrap;}
+.cell-user{display:flex;align-items:center;gap:10px;min-width:0;}
+.ava{width:32px;height:32px;border-radius:999px;background:#1a1a1a;border:1px solid #2a2a2a;display:grid;place-items:center;flex:0 0 auto;overflow:hidden;font-size:15px;}
+.ava img{width:100%;height:100%;object-fit:cover;display:block;}
+.uinfo{min-width:0;max-width:200px;}
+.uinfo b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.uinfo small{display:block;font-size:10px;color:#5a5a5a;letter-spacing:.02em;}
+.btn-sm{font-size:11px;padding:6px 10px;}
+.icon-btn.danger{background:#1a0f0f;color:#ff8a8a;border:1px solid #3a2020;}
+.icon-btn.danger:hover{background:#2a1414;}
+.icon-btn.ghost-dark{background:#0a0a0a;color:#fff;border:1px solid #1e1e1e;}
+.empty-row td{text-align:center;color:#6a6a6a;padding:18px;}
+
+/* ---------- бейджи ---------- */
 .badge-picker{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
 .badge-picker.show{display:flex;}
-.badge-picker-card{background:#111;border:1px solid #232323;border-radius:20px;padding:20px;width:100%;max-width:320px;animation:pop .18s ease;}
-.badge-opt{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #1e1e1e;background:#0a0a0a;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .15s;margin-bottom:8px;}
+.badge-picker-card{background:#111;border:1px solid #232323;border-radius:20px;padding:20px;width:100%;max-width:340px;animation:pop .18s ease;}
+.badge-picker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;}
+.badge-picker-head h3{font-size:15px;font-weight:800;}
+.badge-opt{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #1e1e1e;background:#0a0a0a;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:all .15s;margin-bottom:8px;font-family:inherit;}
 .badge-opt:hover{border-color:#333;background:#161616;}
 .badge-opt.active{border-color:#bae6ff;background:linear-gradient(135deg,#e0f2ff,#bae6ff);color:#0a3a52;}
 .badge-opt small{font-weight:500;opacity:.7;font-size:11px;}
+
+/* ---------- логин ---------- */
+.login-card{margin:32px auto;}
+.login-hint{color:#8a8a8a;font-size:13px;margin:6px 0 16px;}
+.login-hint code{font-size:11.5px;}
+
+/* ---------- тост ---------- */
+.admin-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#fff;color:#000;font-size:13px;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.4);}
+.admin-toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- планшет ---------- */
+@media (max-width:700px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ---------- телефон / планшет портрет ---------- */
+@media (max-width:900px){
+  .admin-wrap{padding:76px 14px 40px;}
+  .admin-head h2{font-size:21px;}
+  .admin-head .btn-ghost{padding:8px 12px;font-size:12.5px;}
+  .stat-grid{gap:10px;}
+  .stat{padding:12px 10px;border-radius:14px;}
+  .stat b{font-size:22px;}
+  .stat span{font-size:10px;}
+  .side-card{padding:14px;border-radius:18px;}
+  .card-head{flex-direction:column;align-items:stretch;gap:8px;}
+  .card-head h4{display:flex;justify-content:space-between;align-items:baseline;}
+  .mini-search{width:100%;max-width:none;padding:11px 14px;font-size:13px;}
+  .bc-form{flex-direction:column;}
+  .bc-input{padding:12px 14px;border-radius:14px;font-size:14px;}
+  .bc-form .icon-btn{width:100%;min-height:44px;}
+
+  /* таблицы превращаются в карточки */
+  .admin-table,
+  .admin-table tbody{display:block;width:100%;}
+  .admin-table thead{display:none;}
+  .admin-table tr{display:block;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:rgba(0,0,0,.22);}
+  .admin-table tr:last-child{margin-bottom:0;}
+  .admin-table td{display:flex;align-items:flex-start;gap:10px;width:100%;padding:4px 0;border:0;font-size:13px;text-align:left;}
+  .admin-table td::before{content:attr(data-label);flex:0 0 78px;font-size:10px;line-height:1.6;text-transform:uppercase;letter-spacing:.05em;color:#8a8a8a;padding-top:1px;}
+  .admin-table td[data-label=""]::before,
+  .admin-table td:not([data-label])::before{display:none;}
+  .admin-table td.cell-user{padding-bottom:6px;}
+  .admin-table td.cell-bio{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;}
+  .admin-table td.cell-actions{margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;}
+  .admin-table td.cell-actions .acts{width:100%;gap:8px;}
+  .admin-table td.cell-actions::before{display:none;}
+  .admin-table td.cell-actions .icon-btn{flex:1 1 calc(50% - 8px);min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;padding:8px 12px;}
+  .admin-table td.cell-actions .pill{align-self:center;}
+  .admin-table .empty-row td{display:block;text-align:center;}
+  .admin-table .empty-row{border:0;background:transparent;padding:0;}
+
+  /* модалка бейджей — шторка снизу */
+  .badge-picker{align-items:flex-end;padding:0;}
+  .badge-picker-card{max-width:none;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:84vh;overflow:auto;animation:sheetUp .22s ease;}
+  .badge-opt{min-height:48px;font-size:13.5px;}
+  .login-card{margin:16px auto;}
+}
+
+@keyframes sheetUp{from{transform:translateY(28px);opacity:.5;}to{transform:none;opacity:1;}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <a href="/" class="logo">togetherly</a>
-  <div class="nav-right"><span style="color:#8a8a8a;font-size:12px;">admin</span></div>
+  <div class="nav-right"><span class="admin-tag">admin</span></div>
 </header>
 
 <div class="admin-wrap">
-  <div id="loginBox" class="auth-card" style="max-width:380px;margin:40px auto;">
+  <div id="loginBox" class="auth-card login-card" style="max-width:380px;">
     <h1>Админка</h1>
-    <p style="color:#8a8a8a;font-size:13px;margin:6px 0 16px;">Введи пароль из <code>ADMIN_PASSWORD</code></p>
+    <p class="login-hint">Введи пароль из <code>ADMIN_PASSWORD</code></p>
     <div id="aError" class="error"></div>
-    <div class="field"><label>Пароль</label><input id="aPass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label for="aPass">Пароль</label><input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
     <button id="aLogin" class="btn-primary">Войти</button>
   </div>
 
   <div id="dash" style="display:none;">
-    <div id="dbWarn" style="display:none;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #6b2a2a;background:#1a0f0f;color:#ff9d9d;font-size:13px;line-height:1.5;">
+    <div class="admin-head">
+      <div>
+        <h2>Обзор</h2>
+        <div class="admin-sub" id="updatedAt">—</div>
+      </div>
+      <button id="refreshBtn" class="btn-ghost" type="button">Обновить</button>
+    </div>
+
+    <div id="dbWarn" class="warn">
       ⚠️ База данных не подключена — аккаунты хранятся в оперативной памяти и исчезнут после рестарта. Проверь <code>DATABASE_URL</code> в Environment.
     </div>
-    <div id="emailWarn" style="display:none;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #3a2a10;background:#1a1206;color:#ffb86b;font-size:13px;line-height:1.5;">
+    <div id="emailWarn" class="warn warn-amber">
       ⚠️ Почта не настроена (<code>EMAIL_API_KEY</code> / домен отправителя в Resend) — коды регистрации и сброса пароля не отправляются.
     </div>
-    <h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;">Обзор</h2>
+
     <div class="stat-grid">
       <div class="stat"><b id="sRooms">—</b><span>Комнат</span></div>
       <div class="stat"><b id="sOnline">—</b><span>Онлайн</span></div>
@@ -71,62 +190,73 @@
       <div class="stat"><b id="sAccounts">—</b><span>Аккаунтов</span></div>
     </div>
 
-    <div class="side-card" style="margin-top:16px;">
+    <div class="side-card">
       <h4>📢 Broadcast всем комнатам</h4>
       <p>Отправит системное сообщение во все чаты.</p>
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <input id="bcText" placeholder="Сообщение для всех..." style="flex:1;background:#000;border:1px solid #1e1e1e;color:#fff;padding:10px 14px;border-radius:999px;outline:none;font-size:13px;">
-        <button id="bcBtn" class="icon-btn">Отправить</button>
-      </div>
+      <form class="bc-form" id="bcForm">
+        <input id="bcText" class="bc-input" placeholder="Сообщение для всех..." autocomplete="off">
+        <button id="bcBtn" class="icon-btn" type="submit">Отправить</button>
+      </form>
     </div>
 
     <div class="side-card">
-      <h4>Комнаты</h4>
-      <table class="admin-table" id="roomsTable">
+      <div class="card-head">
+        <h4>Комнаты <span class="count" id="roomsCount"></span></h4>
+        <input id="roomsSearch" class="mini-search" placeholder="Код, название или хост" autocomplete="off">
+      </div>
+      <table class="admin-table">
         <thead><tr><th>Код</th><th>Название</th><th>Хост</th><th>Людей</th><th></th></tr></thead>
-        <tbody id="roomsBody"><tr><td colspan="5" style="color:#6a6a6a;text-align:center;padding:16px;">Загрузка...</td></tr></tbody>
+        <tbody id="roomsBody"><tr class="empty-row"><td colspan="5">Загрузка...</td></tr></tbody>
       </table>
     </div>
 
     <div class="side-card">
-      <h4>Онлайн юзеры</h4>
+      <div class="card-head">
+        <h4>Онлайн юзеры <span class="count" id="usersCount"></span></h4>
+      </div>
       <table class="admin-table">
         <thead><tr><th>Ник</th><th>Комната</th><th></th></tr></thead>
-        <tbody id="usersBody"><tr><td colspan="3" style="color:#6a6a6a;text-align:center;padding:16px;">—</td></tr></tbody>
+        <tbody id="usersBody"><tr class="empty-row"><td colspan="3">—</td></tr></tbody>
       </table>
     </div>
 
     <div class="side-card">
-      <h4>Все аккаунты <span style="color:#6a6a6a;font-weight:600;font-size:12px;" id="accCount"></span></h4>
+      <div class="card-head">
+        <h4>Все аккаунты <span class="count" id="accCount"></span></h4>
+        <input id="accSearch" class="mini-search" placeholder="Ник, описание или ID" autocomplete="off">
+      </div>
       <table class="admin-table">
-        <thead><tr><th style="width:40px;"></th><th>Ник</th><th>Описание</th><th>Создан</th><th></th></tr></thead>
-        <tbody id="accountsBody"><tr><td colspan="5" style="color:#6a6a6a;text-align:center;padding:16px;">Загрузка...</td></tr></tbody>
+        <thead><tr><th style="width:44px;"></th><th>Ник</th><th>Описание</th><th>Создан</th><th></th></tr></thead>
+        <tbody id="accountsBody"><tr class="empty-row"><td colspan="5">Загрузка...</td></tr></tbody>
       </table>
     </div>
 
-    <button id="aLogout" class="btn-ghost" style="margin-top:16px;">Выйти</button>
+    <button id="aLogout" class="btn-ghost" style="margin-top:18px;width:100%;padding:12px;">Выйти</button>
   </div>
 </div>
 
 <div id="badgePicker" class="badge-picker">
   <div class="badge-picker-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 id="pickerTitle" style="font-size:15px;font-weight:800;">Бейджи</h3>
-      <button class="x" onclick="closeBadgePicker()" style="width:32px;height:32px;border-radius:999px;border:1px solid #232323;background:#0a0a0a;color:#fff;display:grid;place-items:center;">✕</button>
+    <div class="badge-picker-head">
+      <h3 id="pickerTitle">Бейджи</h3>
+      <button class="x" type="button" onclick="closeBadgePicker()" aria-label="Закрыть">✕</button>
     </div>
     <div id="pickerCurrent" style="font-size:12px;color:#8a8a8a;margin-bottom:12px;">—</div>
-    <button class="badge-opt" data-badge="founder" onclick="pickBadge('founder')"><span>FOUNDER</span><small>снег ❄</small></button>
-    <button class="badge-opt" data-badge="founders_wife" onclick="pickBadge('founders_wife')" style="border-color:#FFB6D9;"><span>FOUNDER'S WIFE</span><small style="color:#FF8FB9;">лепестки 🌸</small></button>
-    <button class="badge-opt" data-badge="boo" onclick="pickBadge('boo')" style="border-color:#f28c28;background:linear-gradient(135deg,#3a1b08,#241006);"><span style="color:#ff9d3d;">BOO!</span><small style="color:#ff9d3d;">ведьмы 🧙</small></button>
-    <button class="badge-opt" data-badge="" onclick="pickBadge(null)" style="border-style:dashed;"><span>Снять бейдж</span><small>—</small></button>
+    <button class="badge-opt" data-badge="founder" type="button" onclick="pickBadge('founder')"><span>FOUNDER</span><small>снег ❄</small></button>
+    <button class="badge-opt" data-badge="founders_wife" type="button" onclick="pickBadge('founders_wife')" style="border-color:#FFB6D9;"><span>FOUNDER'S WIFE</span><small style="color:#FF8FB9;">лепестки 🌸</small></button>
+    <button class="badge-opt" data-badge="boo" type="button" onclick="pickBadge('boo')" style="border-color:#f28c28;background:linear-gradient(135deg,#3a1b08,#241006);"><span style="color:#ff9d3d;">BOO!</span><small style="color:#ff9d3d;">ведьмы 🧙</small></button>
+    <button class="badge-opt" data-badge="" type="button" onclick="pickBadge(null)" style="border-style:dashed;"><span>Снять бейдж</span><small>—</small></button>
     <p style="font-size:11px;color:#5a5a5a;margin-top:10px;line-height:1.4;">К бейджу привязано всё оформление: рамка, свечение, звезда, снежинки.</p>
   </div>
 </div>
+
+<div id="adminToast" class="admin-toast" role="status"></div>
 
 <script>
 const $=s=>document.querySelector(s);
 const loginBox=$('#loginBox'), dash=$('#dash'), aError=$('#aError');
 let token=localStorage.getItem('admin_token')||'';
+let roomsCache=[], accountsCache=[], onlineNames=[], refreshTimer=null;
 if(token) tryLoginWithToken();
 
 $('#aLogin').onclick=async()=>{
@@ -141,6 +271,7 @@ $('#aLogin').onclick=async()=>{
     showDash();
   }catch(e){ showErr(e.message); }
 };
+$('#aPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#aLogin').click(); });
 function showErr(m){ aError.textContent=m; aError.classList.add('show'); }
 async function tryLoginWithToken(){
   try{
@@ -150,12 +281,18 @@ async function tryLoginWithToken(){
     showDash(j);
   }catch{ localStorage.removeItem('admin_token'); }
 }
-async function showDash(prefetched){
+async function showDash(){
   loginBox.style.display='none';
   dash.style.display='block';
   await refresh();
-  setInterval(refresh, 4000);
+  if(!refreshTimer) refreshTimer=setInterval(refresh, 5000);
 }
+$('#refreshBtn').onclick=async()=>{
+  const b=$('#refreshBtn');
+  b.disabled=true; const old=b.textContent; b.textContent='Обновляю…';
+  await refresh();
+  b.disabled=false; b.textContent=old;
+};
 async function refresh(){
   try{
     const r=await fetch('/api/admin/stats',{headers:{Authorization:'Bearer '+token}});
@@ -166,82 +303,124 @@ async function refresh(){
     $('#sMsgs').textContent=s.messages;
     const dbWarn=$('#dbWarn'); if(dbWarn) dbWarn.style.display = s.dbUsers ? 'none' : 'block';
     const emailWarn=$('#emailWarn'); if(emailWarn) emailWarn.style.display = s.emailConfigured === false ? 'block' : 'none';
-    // rooms
-    const rb=$('#roomsBody');
-    if(s.roomList.length===0) rb.innerHTML='<tr><td colspan="5" style="color:#6a6a6a;text-align:center;padding:14px;">Нет комнат</td></tr>';
-    else rb.innerHTML=s.roomList.map(r=>`
-      <tr>
-        <td><code style="letter-spacing:.08em;font-weight:700;">${r.code}</code></td>
-        <td>${esc(r.title)}</td>
-        <td>${esc(r.host)} ${r.hostOnline?'':'<span style="color:#6a6a6a;font-size:10px;">(оффлайн)</span>'}</td>
-        <td><span class="pill">${r.count} чел</span></td>
-        <td style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="icon-btn" style="font-size:11px;padding:6px 10px;" onclick="closeRoom('${r.code}')">Закрыть</button>
-          <button class="icon-btn" style="font-size:11px;padding:6px 10px;background:#0a0a0a;color:#fff;border:1px solid #1e1e1e;" onclick="clearChat('${r.code}')">Очистить чат</button>
-        </td>
-      </tr>
-    `).join('');
-    // users
-    const ub=$('#usersBody');
-    if(s.userList.length===0) ub.innerHTML='<tr><td colspan="3" style="color:#6a6a6a;text-align:center;padding:14px;">Никого онлайн</td></tr>';
-    else ub.innerHTML=s.userList.map(u=>`
-      <tr><td>${esc(u.username)}</td><td><code>${esc(u.code||'—')}</code></td><td style="display:flex;gap:6px;flex-wrap:wrap;"><button class="icon-btn" style="font-size:11px;padding:6px 10px;background:#1a0f0f;color:#ff8a8a;border-color:#3a2020;" onclick="kickUser('${esc(u.username)}')">Кик</button></td></tr>
-    `).join('');
-    // accounts
+    roomsCache=Array.isArray(s.roomList)?s.roomList:[];
+    onlineNames=Array.isArray(s.userList)?s.userList.map(u=>u.username):[];
+    renderRooms();
+    renderUsers(Array.isArray(s.userList)?s.userList:[]);
+    $('#updatedAt').textContent='Обновлено в '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     await refreshAccounts();
   }catch(e){
     if(e.message==='auth'){ localStorage.removeItem('admin_token'); location.reload(); }
   }
 }
+
+/* ---------- рендер: комнаты ---------- */
+function renderRooms(){
+  const q=($('#roomsSearch').value||'').trim().toLowerCase();
+  const all=roomsCache;
+  const list=q?all.filter(r=>((r.code||'')+' '+(r.title||'')+' '+(r.host||'')).toLowerCase().includes(q)):all;
+  $('#roomsCount').textContent = q ? `(${list.length} из ${all.length})` : `(${all.length})`;
+  const rb=$('#roomsBody');
+  if(!all.length){ rb.innerHTML='<tr class="empty-row"><td colspan="5">Нет комнат</td></tr>'; return; }
+  if(!list.length){ rb.innerHTML='<tr class="empty-row"><td colspan="5">Ничего не найдено</td></tr>'; return; }
+  rb.innerHTML=list.map(r=>`
+    <tr>
+      <td data-label="Код"><code class="room-code" title="Скопировать код" onclick="copyRoom('${esc(r.code)}')">${esc(r.code)}</code></td>
+      <td data-label="Название" class="cell-wrap">${esc(r.title)}</td>
+      <td data-label="Хост" class="cell-wrap">${esc(r.host)} ${r.hostOnline?'':'<span class="muted">(оффлайн)</span>'}</td>
+      <td data-label="Людей"><span class="pill">${r.count} чел</span></td>
+      <td class="cell-actions">
+        <span class="acts">
+          <button class="icon-btn btn-sm" type="button" onclick="closeRoom('${esc(r.code)}')">Закрыть</button>
+          <button class="icon-btn ghost-dark btn-sm" type="button" onclick="clearChat('${esc(r.code)}')">Очистить чат</button>
+        </span>
+      </td>
+    </tr>`).join('');
+}
+
+/* ---------- рендер: онлайн ---------- */
+function renderUsers(list){
+  const ub=$('#usersBody');
+  $('#usersCount').textContent=`(${list.length})`;
+  if(!list.length){ ub.innerHTML='<tr class="empty-row"><td colspan="3">Никого онлайн</td></tr>'; return; }
+  ub.innerHTML=list.map(u=>`
+    <tr>
+      <td data-label="Ник" class="cell-wrap"><b>${esc(u.username)}</b></td>
+      <td data-label="Комната"><code class="room-code" onclick="copyRoom('${esc(u.code||'')}')">${esc(u.code||'—')}</code></td>
+      <td class="cell-actions"><button class="icon-btn danger btn-sm" type="button" onclick="kickUser('${esc(u.username)}')">Кик</button></td>
+    </tr>`).join('');
+}
+
+/* ---------- рендер: аккаунты ---------- */
+function renderAccounts(){
+  const q=($('#accSearch').value||'').trim().toLowerCase();
+  const all=accountsCache;
+  const list=q?all.filter(a=>((a.username||'')+' '+(a.bio||'')+' '+(a.id||'')+' '+((a.badges||[]).join(' '))).toLowerCase().includes(q)):all;
+  $('#accCount').textContent = q ? `(${list.length} из ${all.length})` : `(${all.length})`;
+  const ab=$('#accountsBody');
+  if(!all.length){ ab.innerHTML='<tr class="empty-row"><td colspan="5">Нет аккаунтов</td></tr>'; return; }
+  if(!list.length){ ab.innerHTML='<tr class="empty-row"><td colspan="5">Ничего не найдено</td></tr>'; return; }
+  ab.innerHTML=list.map(a=>{
+    const isPhoto=a.avatar && a.avatar.startsWith('data:image/');
+    const ava=isPhoto?`<span class="ava"><img src="${a.avatar}" alt=""></span>`:`<span class="ava">${esc(a.avatar||'👤')}</span>`;
+    const created=a.created ? new Date(a.created).toLocaleDateString('ru') : '—';
+    const isOnline=onlineNames.includes(a.username);
+    const badges=a.badges||(a.badge?[a.badge]:[]);
+    const badgeHtml=badges.length
+      ? badges.map(b=>`<span class="pill" style="font-weight:700;">${esc(b==='founders_wife'?"FOUNDER'S WIFE":String(b).toUpperCase())}</span>`).join(' ')
+      : '';
+    return `<tr>
+      <td class="cell-user" data-label="">
+        ${ava}
+        <span class="uinfo"><b>${esc(a.username)}</b><small>${esc(String(a.id)).slice(0,8)}</small></span>
+      </td>
+      <td data-label="Описание" class="cell-bio">${esc(a.bio||'—')}</td>
+      <td data-label="Создан" class="cell-date">${created}</td>
+      <td class="cell-actions">
+        <span class="pills">${badgeHtml}${isOnline?'<span class="pill" style="color:#34c759;border-color:#1f6b2a;">онлайн</span>':''}</span>
+        <span class="acts">
+          <button class="icon-btn btn-sm" type="button" onclick="openBadgePicker('${esc(a.id)}','${encodeURIComponent(JSON.stringify(badges))}','${esc(a.activeBadge||a.badge||'')}','${esc(a.username)}')">Бейджи</button>
+          <button class="icon-btn danger btn-sm" type="button" onclick="deleteAccount('${esc(a.id)}','${esc(a.username)}')">Удалить</button>
+        </span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- поиск ---------- */
+$('#roomsSearch').addEventListener('input', renderRooms);
+$('#accSearch').addEventListener('input', renderAccounts);
+
+/* ---------- broadcast ---------- */
+$('#bcForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const t=$('#bcText').value.trim();
+  if(!t) return;
+  await fetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({text:t})});
+  $('#bcText').value='';
+  toast('Отправлено');
+});
+
 async function refreshAccounts(){
   try{
     const r=await fetch('/api/admin/accounts',{headers:{Authorization:'Bearer '+token}});
     if(!r.ok){
       const j=await r.json().catch(()=>({}));
-      const ab=$('#accountsBody');
-      if(ab) ab.innerHTML=`<tr><td colspan="5" style="color:#ff8a8a;text-align:center;padding:14px;">Не удалось загрузить аккаунты: ${esc(j.error||('HTTP '+r.status))}</td></tr>`;
+      accountsCache=[];
+      $('#accCount').textContent='';
+      $('#accountsBody').innerHTML=`<tr class="empty-row"><td colspan="5" style="color:#ff8a8a;">Не удалось загрузить аккаунты: ${esc(j.error||('HTTP '+r.status))}</td></tr>`;
       return;
     }
     const data=await r.json();
-    const ab=$('#accountsBody');
-    const ac=$('#accCount');
-    ac.textContent=`(${data.accounts.length})`;
-    $('#sAccounts').textContent=data.accounts.length;
-    if(data.accounts.length===0){
-      ab.innerHTML='<tr><td colspan="5" style="color:#6a6a6a;text-align:center;padding:14px;">Нет аккаунтов</td></tr>';
-      return;
-    }
-    ab.innerHTML=data.accounts.map(a=>{
-      const isPhoto=a.avatar && a.avatar.startsWith('data:image/');
-      const avaHtml=isPhoto?`<img src="${a.avatar}" style="width:28px;height:28px;border-radius:999px;object-fit:cover;">`:esc(a.avatar);
-      const created=a.created ? new Date(a.created).toLocaleDateString('ru') : '—';
-      const userListRaw=$('#usersBody')?.textContent||'';
-      const isOnline=userListRaw.includes(a.username);
-       const badges=a.badges|| (a.badge?[a.badge]:[]);
-       const badge=badges.length ? badges.map(b=>`<span class="pill" style="font-weight:700;">${esc(b==='founders_wife'?"FOUNDER'S WIFE":b.toUpperCase())}</span>`).join(' ') : '<span style="color:#5a5a5a;font-size:11px;">—</span>';
-      return `<tr>
-        <td>${avaHtml}</td>
-        <td><b>${esc(a.username)}</b><div style="font-size:10px;color:#5a5a5a;">${esc(a.id).slice(0,8)}</div></td>
-        <td style="color:#8a8a8a;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.bio||'—')}</td>
-        <td style="font-size:11px;color:#6a6a6a;">${created}</td>
-        <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          ${badge}
-          ${isOnline?'<span class="pill" style="color:#34c759;border-color:#1f6b2a;">онлайн</span>':''}
-          <button class="icon-btn" style="font-size:11px;padding:6px 10px;background:#1a0f0f;color:#ff8a8a;border-color:#3a2020;" onclick="deleteAccount('${esc(a.id)}','${esc(a.username)}')">Удалить</button>
-           <button class="admin-plus" title="Управление бейджами" onclick="openBadgePicker('${esc(a.id)}','${encodeURIComponent(JSON.stringify(badges))}','${esc(a.activeBadge||a.badge||'')}','${esc(a.username)}')">Бейджи</button>
-        </td>
-      </tr>`;
-    }).join('');
+    accountsCache=Array.isArray(data.accounts)?data.accounts:[];
+    $('#sAccounts').textContent=accountsCache.length;
+    renderAccounts();
   }catch{}
 }
-function esc(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-$('#bcBtn').onclick=async()=>{
-  const t=$('#bcText').value.trim();
-  if(!t) return;
-  await fetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({text:t})});
-  $('#bcText').value='';
-  alert('Отправлено');
-};
+
+/* ---------- действия ---------- */
 async function closeRoom(code){
   if(!confirm(`Закрыть комнату ${code}?`)) return;
   await fetch(`/api/admin/rooms/${code}/close`,{method:'POST',headers:{Authorization:'Bearer '+token}});
@@ -250,6 +429,7 @@ async function closeRoom(code){
 async function clearChat(code){
   await fetch(`/api/admin/rooms/${code}/clear`,{method:'POST',headers:{Authorization:'Bearer '+token}});
   refresh();
+  toast('Чат очищен');
 }
 async function kickUser(username){
   if(!confirm(`Кикнуть ${username}?`)) return;
@@ -263,29 +443,37 @@ async function deleteAccount(id,username){
   if(!r.ok) return alert(j.error||'Ошибка');
   refresh();
 }
-async function setBadge(id, badge){
-  const action = badge ? `Выдать бейдж ${badge.toUpperCase()}?` : 'Снять бейдж? (оформление пропадет)';
-  if(!confirm(action)) return;
-  const r=await fetch(`/api/admin/accounts/${id}/badge`, { method:'PUT', headers:{'Content-Type':'application/json', Authorization:'Bearer '+token}, body: JSON.stringify({ badge }) });
-  const j=await r.json();
-  if(!r.ok) return alert(j.error||'Ошибка');
-  closeBadgePicker();
-  refresh();
+async function copyRoom(code){
+  if(!code || code==='—') return;
+  try{ await navigator.clipboard.writeText(code); toast('Код скопирован: '+code); }
+  catch{
+    const ta=document.createElement('textarea'); ta.value=code; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Код скопирован: '+code); }catch{}
+    ta.remove();
+  }
 }
+let toastTimer=null;
+function toast(msg){
+  const el=$('#adminToast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+/* ---------- бейджи ---------- */
 let pickerUserId=null;
 function openBadgePicker(id, encodedBadges, activeBadge, username){
-   const currentBadges=JSON.parse(decodeURIComponent(encodedBadges||'%5B%5D'));
+  const currentBadges=JSON.parse(decodeURIComponent(encodedBadges||'%5B%5D'));
   pickerUserId=id;
   const picker=$('#badgePicker');
   const cur=$('#pickerCurrent');
-  const title=$('#pickerTitle');
-  title.textContent='Бейджи — @'+username;
-   cur.textContent = currentBadges.length ? 'Выдано: '+currentBadges.join(', ') : 'Нет бейджей';
-  // highlight active
+  $('#pickerTitle').textContent='Бейджи — @'+username;
+  cur.textContent = currentBadges.length ? 'Выдано: '+currentBadges.join(', ') : 'Нет бейджей';
   picker.querySelectorAll('.badge-opt').forEach(b=>{
-     b.classList.toggle('active', currentBadges.includes(b.dataset.badge));
+    b.classList.toggle('active', currentBadges.includes(b.dataset.badge));
   });
-   picker.dataset.badges=JSON.stringify(currentBadges); picker.dataset.active=activeBadge||''; picker.classList.add('show');
+  picker.dataset.badges=JSON.stringify(currentBadges);
+  picker.dataset.active=activeBadge||'';
+  picker.classList.add('show');
 }
 function closeBadgePicker(){
   const picker=$('#badgePicker');
@@ -294,22 +482,24 @@ function closeBadgePicker(){
 }
 async function pickBadge(badge){
   if(!pickerUserId) return;
-  // badge '' means снять
-   const picker=$('#badgePicker');
-   const list=JSON.parse(picker.dataset.badges||'[]');
-   const next=badge ? (list.includes(badge)?list.filter(x=>x!==badge):[...list,badge]) : [];
-   picker.dataset.badges=JSON.stringify(next);
-   await setBadges(pickerUserId,next,picker.dataset.active||next[0]||null);
+  const picker=$('#badgePicker');
+  const list=JSON.parse(picker.dataset.badges||'[]');
+  const next=badge ? (list.includes(badge)?list.filter(x=>x!==badge):[...list,badge]) : [];
+  picker.dataset.badges=JSON.stringify(next);
+  await setBadges(pickerUserId,next,picker.dataset.active||next[0]||null);
 }
 async function setBadges(id,badges,activeBadge){
   const r=await fetch(`/api/admin/accounts/${id}/badge`,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({badges,activeBadge})});
-  const j=await r.json(); if(!r.ok) return alert(j.error||'Ошибка'); closeBadgePicker(); refresh();
+  const j=await r.json(); if(!r.ok) return alert(j.error||'Ошибка');
+  closeBadgePicker(); refresh(); toast('Бейджи обновлены');
 }
 $('#aLogout').onclick=()=>{ localStorage.removeItem('admin_token'); location.reload(); };
-// close picker on backdrop
 document.addEventListener('click', e=>{
   const picker=$('#badgePicker');
   if(picker && e.target===picker) closeBadgePicker();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeBadgePicker();
 });
 </script>
 <script src="/christmas.js"></script>

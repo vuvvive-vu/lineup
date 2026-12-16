@@ -328,7 +328,11 @@ html.xmas .about-section { border-top-color: rgba(255, 130, 140, .16) !important
 
 /* ---------- админка ---------- */
 
-html.xmas .admin-wrap { padding-top: 104px; }
+html.xmas .admin-wrap { padding-top: 136px; }
+
+@media (max-width: 700px) {
+  html.xmas .admin-wrap { padding-top: 112px; }
+}
 
 html.xmas .side-card {
   background:
@@ -348,6 +352,28 @@ html.xmas .stat span { color: #e0a7af; }
 
 html.xmas .admin-table td { border-bottom-color: rgba(255, 130, 140, .12); }
 html.xmas .admin-table th { color: #e0a7af; }
+
+html.xmas .mini-search,
+html.xmas .bc-input {
+  background: rgba(28, 4, 10, .6);
+  border-color: rgba(255, 130, 140, .22);
+}
+html.xmas .mini-search:focus,
+html.xmas .bc-input:focus {
+  border-color: rgba(255, 130, 140, .5);
+  background: rgba(48, 8, 17, .72);
+}
+html.xmas .mini-search::placeholder,
+html.xmas .bc-input::placeholder { color: #b7838d; }
+html.xmas .ava { background: rgba(58, 9, 19, .9); border-color: rgba(255, 130, 140, .22); }
+html.xmas .warn { background: rgba(74, 12, 22, .62); border-color: rgba(255, 120, 120, .34); color: #ffb3b3; }
+html.xmas .warn.warn-amber { background: rgba(58, 33, 7, .5); border-color: rgba(255, 170, 90, .3); color: #ffc98a; }
+html.xmas .room-code:hover { color: #fff; }
+
+@media (max-width: 900px) {
+  html.xmas .admin-table tr { background: rgba(40, 6, 14, .55); border-color: rgba(255, 130, 140, .14); }
+  html.xmas .admin-table td.cell-actions { border-top-color: rgba(255, 130, 140, .14); }
+}
 
 /* ---------- отдельные страницы: reset / verify ---------- */
 
