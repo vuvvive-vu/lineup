@@ -1174,42 +1174,28 @@ if(profileModalRoom){
   if(changePhotoLinkRoom) changePhotoLinkRoom.onclick=()=> document.getElementById('avatarFile').click();
   if(editModalRoom) editModalRoom.addEventListener('click', e=>{ if(e.target===editModalRoom) closeEditRoom(); });
   const avatarFileRoom=document.getElementById('avatarFile');
-  if(avatarFileRoom) avatarFileRoom.onchange=()=>{
+  if(avatarFileRoom) avatarFileRoom.onchange=async()=>{
     const file=avatarFileRoom.files[0];
-    if(!file) return;
-    if(file.size>2*1024*1024){ pErrorRoom.textContent='Фото до 2MB'; pErrorRoom.style.display=''; pErrorRoom.classList.add('show'); return; }
-    if(!file.type.startsWith('image/')){ pErrorRoom.textContent='Только изображения'; pErrorRoom.style.display=''; pErrorRoom.classList.add('show'); return; }
-    const reader=new FileReader();
-    reader.onload=()=>{
-      let dataUrl=reader.result;
-      const apply=(d)=>{
-        selectedAvaRoom=d;
-        const dn=eDisplayNameRoom?.value||localStorage.getItem('rave_display')||'?';
-        renderAvaLargeRoomEl(pAvaLargeRoom, d, dn);
-        renderAvaLargeRoomEl(eAvaLargeRoom, d, dn);
-        pErrorRoom.style.display='none'; pErrorRoom.classList.remove('show');
-      };
-      if(dataUrl.length>400*1024){
-        const img=new Image();
-        img.onload=()=>{
-          const canvas=document.createElement('canvas');
-          const max=256;
-          let w=img.width, h=img.height;
-          if(w>h){ if(w>max){ h*=max/w; w=max; } } else { if(h>max){ w*=max/h; h=max; } }
-          canvas.width=w; canvas.height=h;
-          const ctx=canvas.getContext('2d');
-          ctx.drawImage(img,0,0,w,h);
-          dataUrl=canvas.toDataURL('image/jpeg',0.75);
-          if(dataUrl.length>500*1024){ pErrorRoom.textContent='Фото слишком большое после сжатия'; pErrorRoom.style.display=''; pErrorRoom.classList.add('show'); return; }
-          apply(dataUrl);
-        };
-        img.src=dataUrl;
-      } else {
-        apply(dataUrl);
-      }
-    };
-    reader.readAsDataURL(file);
     avatarFileRoom.value='';
+    if(!file) return;
+    const showRoomError=(msg)=>{ pErrorRoom.textContent=msg; pErrorRoom.style.display=''; pErrorRoom.classList.add('show'); };
+    if(file.size>10*1024*1024){ showRoomError('Фото до 10MB'); return; }
+    if(!file.type.startsWith('image/')){ showRoomError('Только изображения'); return; }
+    pErrorRoom.style.display='none'; pErrorRoom.classList.remove('show');
+    if(!window.AvatarCrop){ showRoomError('Редактор фото не загрузился'); return; }
+    let dataUrl=null;
+    try{
+      dataUrl=await window.AvatarCrop.open(file);
+    }catch(e){
+      showRoomError('Не удалось прочитать фото — попробуй JPG или PNG');
+      return;
+    }
+    if(!dataUrl) return;
+    selectedAvaRoom=dataUrl;
+    const dn=eDisplayNameRoom?.value||localStorage.getItem('rave_display')||'?';
+    renderAvaLargeRoomEl(pAvaLargeRoom, dataUrl, dn);
+    renderAvaLargeRoomEl(eAvaLargeRoom, dataUrl, dn);
+    pErrorRoom.style.display='none'; pErrorRoom.classList.remove('show');
   };
   if(pBioRoom) pBioRoom.addEventListener('input', ()=> { if(bioCountRoom) bioCountRoom.textContent=pBioRoom.value.length; });
   pLogoutRoom.onclick=()=>{ localStorage.removeItem('rave_token'); localStorage.removeItem('rave_user'); localStorage.removeItem('rave_display'); localStorage.removeItem('rave_email'); localStorage.removeItem('rave_isCreator'); location.href='/'; };

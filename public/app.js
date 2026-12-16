@@ -1028,41 +1028,26 @@ if(editDone) editDone.onclick=()=> document.getElementById('pSave')?.click();
 if(changePhotoLink) changePhotoLink.onclick=()=> avatarFile.click();
 if(pBio) pBio.addEventListener('input', ()=> { if(bioCount) bioCount.textContent=pBio.value.length; });
 if(pLogout) pLogout.onclick=logout;
-avatarFile.onchange=()=>{
+avatarFile.onchange=async ()=>{
   const file=avatarFile.files[0];
-  if(!file) return;
-  if(file.size>2*1024*1024){ showError(pError,'Фото до 2MB'); return; }
-  if(!file.type.startsWith('image/')){ showError(pError,'Только изображения'); return; }
-  const reader=new FileReader();
-  reader.onload=()=>{
-    let dataUrl=reader.result;
-    const apply=(d)=>{
-      selectedAva=d;
-      renderAvaLargeElNew(pAvaLarge, d, eDisplayName?.value || currentDisplayName);
-      renderAvaLargeElNew(eAvaLarge, d, eDisplayName?.value || currentDisplayName);
-      hideError(pError);
-    };
-    if(dataUrl.length>400*1024){
-      const img=new Image();
-      img.onload=()=>{
-        const canvas=document.createElement('canvas');
-        const max=256;
-        let w=img.width, h=img.height;
-        if(w>h){ if(w>max){ h*=max/w; w=max; } } else { if(h>max){ w*=max/h; h=max; } }
-        canvas.width=w; canvas.height=h;
-        const ctx=canvas.getContext('2d');
-        ctx.drawImage(img,0,0,w,h);
-        dataUrl=canvas.toDataURL('image/jpeg',0.75);
-        if(dataUrl.length>500*1024){ showError(pError,'Фото слишком большое после сжатия'); return; }
-        apply(dataUrl);
-      };
-      img.src=dataUrl;
-    } else {
-      apply(dataUrl);
-    }
-  };
-  reader.readAsDataURL(file);
   avatarFile.value='';
+  if(!file) return;
+  if(file.size>10*1024*1024){ showError(pError,'Фото до 10MB'); return; }
+  if(!file.type.startsWith('image/')){ showError(pError,'Только изображения'); return; }
+  hideError(pError);
+  if(!window.AvatarCrop){ showError(pError,'Редактор фото не загрузился'); return; }
+  let dataUrl=null;
+  try{
+    dataUrl=await window.AvatarCrop.open(file);
+  }catch(e){
+    showError(pError,'Не удалось прочитать фото — попробуй JPG или PNG');
+    return;
+  }
+  if(!dataUrl) return;
+  selectedAva=dataUrl;
+  renderAvaLargeElNew(pAvaLarge, dataUrl, eDisplayName?.value || currentDisplayName);
+  renderAvaLargeElNew(eAvaLarge, dataUrl, eDisplayName?.value || currentDisplayName);
+  hideError(pError);
 };
 
 pSave.onclick=async()=>{
@@ -1110,16 +1095,16 @@ pSave.onclick=async()=>{
 // handle availability check
 function setupHandleCheck(input, statusEl){
   if(!input||!statusEl) return;
-  let t;
+  let timer;
   const run=()=>{
-    clearTimeout(t);
+    clearTimeout(timer);
     const v=input.value.trim().toLowerCase();
     if(!v){ statusEl.textContent=t('Можно использовать a-z, 0-9 и -_. Минимальная длина - 3 символа.'); statusEl.style.color='#9a9a9a'; return; }
     if(v.length < 3){ statusEl.textContent=t('Имя пользователя должно содержать не меньше 3 символов.'); statusEl.style.color='#ff3b30'; return; }
     if(!/^[a-z0-9_-]{3,20}$/.test(v)){ statusEl.textContent=t('Имя не поддерживается.  Можно использовать a-z, 0-9 и -_. Минимальная длина - 3 символа.'); statusEl.style.color='#ff3b30'; return; }
     statusEl.textContent=t('Проверка...');
     statusEl.style.color='#9a9a9a';
-    t=setTimeout(async()=>{
+    timer=setTimeout(async()=>{
       try{
         const tok=localStorage.getItem('rave_token');
         const headers={};

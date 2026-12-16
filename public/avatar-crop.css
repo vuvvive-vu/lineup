@@ -1,0 +1,258 @@
+/* ============================================================
+   AvatarCrop — квадратный кроппер аватара (как в Telegram).
+   Отдельный файл: не зависит от темы, цвета берутся из переменных
+   style.css / christmas.css, поэтому работает и в ?xmas=off.
+   ============================================================ */
+
+.ac-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 2, 5, .78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ac-overlay.show {
+  display: flex;
+  animation: acFade .16s ease both;
+}
+
+.ac-overlay *,
+.ac-overlay *::before,
+.ac-overlay *::after { box-sizing: border-box; }
+
+.ac-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--card2, #2d1018);
+  border: 1px solid var(--border, #54202b);
+  border-radius: 24px;
+  padding: 16px;
+  color: #fff;
+  font-family: inherit;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+  animation: acPop .2s cubic-bezier(.2, .9, .25, 1.03) both;
+}
+
+.ac-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ac-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.ac-x {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #54202b);
+  background: rgba(255, 255, 255, .05);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ac-x:hover { background: rgba(255, 255, 255, .1); }
+
+.ac-stage {
+  position: relative;
+  width: min(100%, 380px, max(140px, calc(100vh - 250px)));
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0a0206;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+}
+
+.ac-stage:active { cursor: grabbing; }
+
+.ac-stage:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent, #c81e3a);
+}
+
+@supports (height: 1dvh) {
+  .ac-card { max-height: calc(100dvh - 16px); }
+  .ac-stage { width: min(100%, 380px, max(140px, calc(100dvh - 250px))); }
+}
+
+.ac-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  transform-origin: center center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  -webkit-user-drag: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.ac-overlay.ac-ready .ac-img { opacity: 1; }
+
+.ac-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .9),
+    inset 0 0 0 3px rgba(0, 0, 0, .22);
+}
+
+.ac-circle {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, .38);
+}
+
+.ac-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 2px 0;
+}
+
+.ac-zbtn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #54202b);
+  background: rgba(255, 255, 255, .05);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ac-zbtn:hover { background: rgba(255, 255, 255, .1); }
+.ac-zbtn:active { transform: scale(.95); }
+
+.ac-range {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent, #c81e3a);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ac-range:disabled { opacity: .4; cursor: default; }
+
+.ac-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ac-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #54202b);
+  background: rgba(255, 255, 255, .04);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ac-btn:hover { background: rgba(255, 255, 255, .08); }
+.ac-btn:active { transform: translateY(1px); }
+
+.ac-apply {
+  background: var(--accent, #a31f35);
+  border-color: transparent;
+}
+
+.ac-apply:hover { filter: brightness(1.08); }
+
+.ac-apply:disabled {
+  opacity: .45;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+@keyframes acFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes acPop {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* на телефоне — шторка снизу */
+@media (max-width: 560px) {
+  .ac-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .ac-card {
+    max-width: none;
+    max-height: calc(100vh - 8px);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: acSheet .22s cubic-bezier(.2, .9, .25, 1.03) both;
+  }
+
+  .ac-stage {
+    width: min(100%, max(140px, calc(100vh - 230px)));
+  }
+}
+
+@supports (height: 1dvh) {
+  @media (max-width: 560px) {
+    .ac-card { max-height: calc(100dvh - 8px); }
+    .ac-stage { width: min(100%, max(140px, calc(100dvh - 230px))); }
+  }
+}
+
+@keyframes acSheet {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-overlay.show,
+  .ac-card { animation: none; }
+}
