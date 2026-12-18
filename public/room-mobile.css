@@ -228,6 +228,12 @@
   html.xmas .room-sheet-btn:active { background: rgba(120, 22, 40, .7); }
 }
 
+/* ПК-комната: плеер под шапкой так же близко, как заголовок на главной */
+@media (min-width: 861px) {
+  html.xmas .room-layout { padding-top: 100px; }
+  html.xmas .player-wrap { padding-top: 2px; }
+}
+
 /* на телефонах шапка компактнее, а плеер — почти во всю ширину */
 @media (max-width: 560px) {
   html.xmas .topbar { padding-top: 40px; }

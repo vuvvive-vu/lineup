@@ -105,7 +105,14 @@ html.xmas .topbar {
   background: transparent !important;
   overflow: hidden;
   transition: none;
+  /* пустая область шапки прозрачна для кликов: контент и плеер могут подходить вплотную */
+  pointer-events: none;
 }
+html.xmas .topbar .logo,
+html.xmas .topbar .nav-right,
+html.xmas .topbar a,
+html.xmas .topbar button,
+html.xmas .topbar .profile-badge-toggle { pointer-events: auto; }
 
 /* комната: контент начинается ниже шапки, чтобы плеер не наезжал на логотип */
 html.xmas .room-layout {
@@ -119,11 +126,12 @@ html.xmas .room-layout {
 /* класс .hidden от базового скрипта больше не нужен — шапку двигает только скролл */
 html.xmas .topbar.hidden { transform: none; }
 
-html.xmas .container { padding-top: 118px; }
-html.xmas .auth-wrap { padding-top: 126px; }
+/* контент прижат к шапке: логотип/профиль и заголовок читаются как один блок */
+html.xmas .container { padding-top: 84px; }
+html.xmas .auth-wrap { padding-top: 96px; }
 /* юридические страницы: контент начинается ниже шапки, чтобы не наезжать на логотип */
-html.xmas .legal-wrap { padding-top: 132px; }
-@media (max-width: 560px) { html.xmas .legal-wrap { padding-top: 108px; } }
+html.xmas .legal-wrap { padding-top: 96px; }
+@media (max-width: 560px) { html.xmas .legal-wrap { padding-top: 88px; } }
 
 /* ---------- логотип и иконка шапки ---------- */
 
@@ -685,7 +693,7 @@ html.xmas.xmas-lobby .xmas-hills { z-index: 4; }
 /* ---------- мобильные ---------- */
 
 @media (max-width: 700px) {
-  html.xmas .container { padding-top: 96px; }
+  html.xmas .container { padding-top: 84px; }
   html.xmas .hero h1 { font-size: 34px; }
   html.xmas .hero p { font-size: 14px; }
 }
@@ -694,8 +702,8 @@ html.xmas.xmas-lobby .xmas-hills { z-index: 4; }
   html.xmas .topbar { height: 96px; padding: 0 16px; }
   html.xmas .room-layout { padding-top: 96px; }
   html.xmas .logo .xmas-logo-img { width: 40px; height: 40px; border-radius: 12px; }
-  html.xmas .container { padding: 104px 16px 40px; }
-  html.xmas .auth-wrap { padding: 112px 16px 24px; }
+  html.xmas .container { padding: 84px 16px 40px; }
+  html.xmas .auth-wrap { padding: 92px 16px 24px; }
 
   html.xmas .hero { margin: 8px 0 22px; }
   html.xmas .hero h1 { font-size: 30px; }

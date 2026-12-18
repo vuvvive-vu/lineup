@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="togetherly">
 <title>Admin — togetherly</title>
 <link rel="stylesheet" href="/style.css"/>
-<link rel="stylesheet" href="/christmas.css?v=20251218a" />
+<link rel="stylesheet" href="/christmas.css?v=20251218c" />
 <style>
 /* ---------- каркас ---------- */
 .admin-wrap{max-width:980px;margin:0 auto;padding:84px 20px 48px;}
@@ -151,6 +151,7 @@
 
 @keyframes sheetUp{from{transform:translateY(28px);opacity:.5;}to{transform:none;opacity:1;}}
 </style>
+<link rel="stylesheet" href="/logout-button.css?v=20251218a" />
 </head>
 <body>
 <header class="topbar">
@@ -173,7 +174,10 @@
         <h2>Обзор</h2>
         <div class="admin-sub" id="updatedAt">—</div>
       </div>
-      <button id="refreshBtn" class="btn-ghost" type="button">Обновить</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="refreshBtn" class="btn-ghost" type="button">Обновить</button>
+        <button id="aLogout" class="btn-ghost logout-btn" type="button" aria-label="Выйти" title="Выйти"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></button>
+      </div>
     </div>
 
     <div id="dbWarn" class="warn">
@@ -231,7 +235,6 @@
       </table>
     </div>
 
-    <button id="aLogout" class="btn-ghost" style="margin-top:18px;width:100%;padding:12px;">Выйти</button>
   </div>
 </div>
 
@@ -549,6 +552,6 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape') closeBadgePicker();
 });
 </script>
-<script src="/christmas.js?v=20251216f"></script>
+<script src="/christmas.js?v=20251218a"></script>
 </body>
 </html>

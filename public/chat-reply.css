@@ -67,6 +67,8 @@
   font-size: 13px;
 }
 .reply-bar-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.reply-bar-icon svg { width: 15px; height: 15px; display: block; }
+.ctx-action-btn svg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
 .reply-bar-title {
   font-size: 11px;
   color: #8a8a8a;

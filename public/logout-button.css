@@ -1,0 +1,41 @@
+/* Кнопка «Выйти»: единая круглая иконка выхода в шапке на всех страницах */
+.btn-ghost.logout-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.btn-ghost.logout-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+}
+.btn-ghost.logout-btn:hover { transform: scale(1.05); }
+.btn-ghost.logout-btn:active { transform: scale(.95); }
+
+/* в админке кнопка стоит рядом с «Обновить» — не даём мобильному правилу растянуть её */
+.admin-head .btn-ghost.logout-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+html.xmas .btn-ghost.logout-btn {
+  border-color: rgba(255, 150, 160, .34);
+  background: rgba(255, 90, 110, .07);
+  color: #ffe1e5;
+  backdrop-filter: blur(4px);
+}
+html.xmas .btn-ghost.logout-btn:hover {
+  background: rgba(255, 90, 110, .16);
+  border-color: rgba(255, 170, 180, .55);
+  color: #fff;
+}

@@ -23,7 +23,7 @@
       if (lobby) lobby.classList.add('show');
       const nav = document.getElementById('navRight');
       if (nav && !nav.children.length) {
-        nav.innerHTML = '<button class="avatar-btn" style="background:#d3253f;border:1px solid #fff;color:#fff;font-weight:700;">А</button><button class="btn-ghost">Выйти</button>';
+        nav.innerHTML = '<button class="avatar-btn" style="background:#d3253f;border:1px solid #fff;color:#fff;font-weight:700;">А</button><button type="button" class="btn-ghost logout-btn" aria-label="Выйти" title="Выйти"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></button>';
       }
     };
     applyPreview();

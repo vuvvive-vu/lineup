@@ -1,0 +1,65 @@
+/* Корона хоста: SVG-иконка вместо эмодзи */
+
+.participant .crown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #fff;
+  animation: none;
+}
+.participant .crown svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* корона внутри текстовой подсказки (если появится #hostHint) */
+.crown-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0 2px;
+  vertical-align: -3px;
+  color: #fff;
+  animation: none;
+}
+.crown-inline svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Рождественская тема: деликатная тёплая белизна, без кричащего ореола —
+   корона по весу как остальные иконки в строках, лишь чуть заметно «дышит» */
+html.xmas .participant .crown,
+html.xmas .crown-inline {
+  color: #ffecee;
+  opacity: .84;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .28));
+  animation: xmasCrownFloat 3.6s ease-in-out infinite;
+  transform-origin: 50% 62%;
+}
+@keyframes xmasCrownFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+    opacity: .82;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, .26));
+  }
+  50% {
+    transform: translateY(-1px) rotate(2deg);
+    opacity: .96;
+    filter: drop-shadow(0 0 2px rgba(255, 240, 242, .42));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.xmas .participant .crown,
+  html.xmas .crown-inline {
+    animation: none;
+  }
+}

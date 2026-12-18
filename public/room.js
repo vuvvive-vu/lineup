@@ -93,7 +93,7 @@ const T={
 "📷 Загрузить фото":"📷 Upload photo","Ник":"Nickname","твой ник":"your nickname",
 "Описание":"About you","пару слов о себе...":"a few words about yourself...",
 "Сохранить":"Save","Выйти из аккаунта":"Log out","Закрыть":"Close",
-"📋 Копировать":"📋 Copy","🗑 Удалить":"🗑 Delete","удалить сообщение?":"delete message?",
+"Удалить":"Delete","Ответить":"Reply","удалить сообщение?":"delete message?",
 "Удалено":"Deleted","only host can delete":"only the host can delete",
 "Загрузка...":"Loading...","Код скопирован!":"Code copied!","Ссылка скопирована!":"Link copied!",
 "Управление воспроизведением (только хост)":"Playback control (host only)","Удаление сообщений (только хост)":"Delete messages (host only)",
@@ -145,6 +145,7 @@ let currentAvatar=localStorage.getItem('rave_ava')||'😎';
 let currentBio=localStorage.getItem('rave_bio')||'';
 
 let room=null, ws=null, host=null, hostName='';
+const HOST_CROWN_SVG='<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>';
 
 // --- мобильная шторка «Комната» (код, участники, о комнате) ---
 const roomSide=document.getElementById('roomSide');
@@ -426,11 +427,12 @@ setTimeout(()=>{ spawnMilana(); setTimeout(()=>spawnMilana(), 1200); setTimeout(
 function updateHostUI(){
   const isHost=me===host;
   if(hostHint){
+    const crown=`<span class="crown-inline" aria-hidden="true">${HOST_CROWN_SVG}</span>`;
     if(isHost){
-      hostHint.textContent='Ты — хост 👑 Видео синхронно у всех — управляй плеером как обычно';
+      hostHint.innerHTML=`Ты — хост ${crown} Видео синхронно у всех — управляй плеером как обычно`;
       hostHint.classList.remove('guest');
     } else {
-      hostHint.textContent=`Управляет хост 👑 ${hostName || host} — у тебя тот же момент что и у него`;
+      hostHint.innerHTML=`Управляет хост ${crown} ${escapeHtml(hostName || host)} — у тебя тот же момент что и у него`;
       hostHint.classList.add('guest');
     }
   }
@@ -508,7 +510,7 @@ function renderParticipants(users,h){
     const avaStyle = isPhotoAva(ava) ? 'padding:0;overflow:hidden;' : `background:${avatarBgRoom(display)};color:#fff;`;
     const isGuestUser = !uname || String(uname).startsWith('guest:');
     const handleHtml = isGuestUser ? '' : `<span style="font-size:11px;color:#9a9a9a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@${escapeHtml(uname)}</span>`;
-    d.innerHTML=`<div class="ava" style="${avaStyle}">${avaHtml}</div><div class="name" style="display:flex;flex-direction:column;line-height:1.2;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(display)}</span>${handleHtml}</div>${banBtn}${isHost?'<span class="crown">👑</span>':''}`;
+    d.innerHTML=`<div class="ava" style="${avaStyle}">${avaHtml}</div><div class="name" style="display:flex;flex-direction:column;line-height:1.2;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(display)}</span>${handleHtml}</div>${banBtn}${isHost?`<span class="crown" role="img" aria-label="Хост" title="Хост">${HOST_CROWN_SVG}</span>`:''}`;
     if(canBan){
       const btn=d.querySelector('.ban-btn');
       btn.onclick=(e)=>{ e.stopPropagation(); if(confirm('Забанить '+display+'?')){ ws.send(JSON.stringify({type:'ban',username:uname,displayName:display})); } };
@@ -528,7 +530,7 @@ function renderBans(){
     const label = roomBanNames[u] || u;
     const d=document.createElement('div');
     d.className='participant banned';
-    d.innerHTML=`<div class="ava" aria-hidden="true">🚫</div><div class="name">${escapeHtml(label)}</div><button type="button" class="icon-btn unban-btn">Разбанить</button>`;
+    d.innerHTML=`<div class="ava" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg></div><div class="name">${escapeHtml(label)}</div><button type="button" class="icon-btn unban-btn">Разбанить</button>`;
     d.querySelector('button').onclick=()=>{ ws.send(JSON.stringify({type:'unban',username:u})); };
     el.appendChild(d);
   });
