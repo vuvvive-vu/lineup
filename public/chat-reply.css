@@ -1,0 +1,165 @@
+/* ============================================================
+   Ответы на сообщения в чате комнаты
+   Базовые стили + рождественские акценты (html.xmas).
+   Подключается только в room.html.
+   ============================================================ */
+
+/* ---- цитата сообщения, на которое отвечают ---- */
+.msg-reply-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 6px;
+  padding: 5px 9px 6px;
+  border: none;
+  border-left: 3px solid #7a7a7a;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .08);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.msg-reply-quote:hover { background: rgba(255, 255, 255, .14); border-left-color: #fff; }
+.msg-reply-name,
+.msg-reply-text {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.msg-reply-name { font-size: 11px; font-weight: 700; color: #fff; }
+.msg-reply-text { font-size: 11.5px; color: rgba(255, 255, 255, .62); }
+
+.msg.me .msg-reply-quote { background: rgba(0, 0, 0, .07); border-left-color: #999; }
+.msg.me .msg-reply-quote:hover { background: rgba(0, 0, 0, .12); border-left-color: #222; }
+.msg.me .msg-reply-name { color: #111; }
+.msg.me .msg-reply-text { color: rgba(0, 0, 0, .58); }
+
+/* ---- панель «Ответ» над полем ввода ---- */
+.reply-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 12px 4px;
+  padding: 7px 8px 7px 10px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-left: 3px solid #8a8a8a;
+  border-radius: 12px;
+  animation: replyBarIn .16s ease both;
+}
+.reply-bar[hidden] { display: none; }
+.reply-bar-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: #cfcfcf;
+  font-size: 13px;
+}
+.reply-bar-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.reply-bar-title {
+  font-size: 11px;
+  color: #8a8a8a;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+.reply-bar-name {
+  font-weight: 700;
+  color: #fff;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reply-bar-text {
+  font-size: 12px;
+  color: #9a9a9a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reply-bar-cancel {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #8a8a8a;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.reply-bar-cancel:hover { background: #242424; color: #fff; }
+@keyframes replyBarIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---- подсветка исходного сообщения при клике по цитате ---- */
+.msg.reply-flash .bubble { animation: replyFlash .35s ease 3; }
+.msg.me.reply-flash .bubble { animation-name: replyFlashMe; }
+@keyframes replyFlash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+}
+@keyframes replyFlashMe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(0, 0, 0, .22); }
+}
+
+/* ---- рождественская палитра ---- */
+html.xmas .msg-reply-quote { background: rgba(120, 22, 40, .28); border-left-color: #e0455f; }
+html.xmas .msg-reply-quote:hover { background: rgba(120, 22, 40, .45); border-left-color: #ff7d8f; }
+html.xmas .msg-reply-name { color: #ffe1e5; }
+html.xmas .msg-reply-text { color: #cf95a0; }
+html.xmas .msg.me .msg-reply-quote { background: rgba(160, 30, 55, .09); border-left-color: #c8203e; }
+html.xmas .msg.me .msg-reply-quote:hover { background: rgba(160, 30, 55, .15); border-left-color: #a31832; }
+html.xmas .msg.me .msg-reply-name { color: #7c1226; }
+html.xmas .msg.me .msg-reply-text { color: rgba(90, 20, 35, .68); }
+
+html.xmas .reply-bar {
+  background: rgba(40, 6, 14, .9);
+  border-color: rgba(255, 130, 140, .2);
+  border-left-color: #e0455f;
+}
+html.xmas .reply-bar-icon { background: rgba(224, 69, 95, .16); color: #f2a7b0; }
+html.xmas .reply-bar-title { color: #b98089; }
+html.xmas .reply-bar-name { color: #fff; }
+html.xmas .reply-bar-text { color: #c9919a; }
+html.xmas .reply-bar-cancel { color: #d9a3ab; }
+html.xmas .reply-bar-cancel:hover { background: rgba(120, 22, 40, .65); color: #fff; }
+
+html.xmas .msg.reply-flash .bubble { animation-name: replyFlashXmas; }
+@keyframes replyFlashXmas {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 69, 95, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(224, 69, 95, .55); }
+}
+
+/* на телефонах панель ответа — компактнее */
+@media (max-width: 560px) {
+  .reply-bar { margin: 0 10px 4px; padding: 6px 6px 6px 8px; gap: 7px; }
+  .reply-bar-icon { width: 24px; height: 24px; font-size: 12px; }
+  .reply-bar-text { font-size: 11.5px; }
+}
+
+/* поле ввода умеет сжиматься, чтобы кнопка «Отправить» не уезжала за край */
+.chat-input input { min-width: 0; }
+
+/* на узких экранах чат не должен сжиматься сильнее из-за панели ответа */
+@media (max-width: 860px) {
+  .room-bottom > .chat { min-height: 420px; }
+}

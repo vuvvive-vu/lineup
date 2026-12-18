@@ -342,7 +342,48 @@ function renderBans(){
     el.appendChild(d);
   });
 }
-function addMessage({username,text,ts,avatar,image,system},isMe){
+// --- ответы на сообщения ---
+let replyTarget=null;
+const replyBar=document.getElementById('replyBar');
+const replyBarName=document.getElementById('replyBarName');
+const replyBarText=document.getElementById('replyBarText');
+
+function startReply(id, username, text, hasImage){
+  if(!id) return;
+  const clean=(text||'').replace(/\s+/g,' ').trim().slice(0,140);
+  replyTarget={id:String(id), username:username||'', text:clean, image:!!hasImage};
+  if(replyBar){
+    if(replyBarName) replyBarName.textContent=replyTarget.username||'сообщение';
+    if(replyBarText) replyBarText.textContent=clean || (hasImage?'📷 Фото':'сообщение');
+    replyBar.hidden=false;
+  }
+  if(chatInput && document.activeElement!==chatInput) chatInput.focus({preventScroll:true});
+}
+function clearReply(){
+  replyTarget=null;
+  if(replyBar) replyBar.hidden=true;
+}
+function jumpToMessage(id){
+  if(!id) return;
+  let el=null;
+  try{ el=messagesEl.querySelector(`.msg[data-id="${CSS.escape(String(id))}"]`); }catch{}
+  if(!el) el=Array.from(messagesEl.querySelectorAll('.msg')).find(m=>m.dataset.id===id)||null;
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.remove('reply-flash');
+  void el.offsetWidth;
+  el.classList.add('reply-flash');
+  setTimeout(()=>el.classList.remove('reply-flash'), 1200);
+}
+if(replyBar){
+  const replyCancel=document.getElementById('replyCancel');
+  if(replyCancel) replyCancel.onclick=clearReply;
+}
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape' && replyTarget) clearReply();
+});
+
+function addMessage({username,text,ts,avatar,image,system,replyTo},isMe){
    system = system || username === 'Togetherly System' || username === 'ADMIN';
    if(username === 'ADMIN') username = 'Togetherly System';
   if(typingUsers[username]){ delete typingUsers[username]; renderTyping(); }
@@ -361,11 +402,15 @@ function addMessage({username,text,ts,avatar,image,system},isMe){
      const href=match.startsWith('http') ? match : `https://${match}`;
      return `<a href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
    }) : '';
-  d.innerHTML=`${avaEl}<div class="msg-content"><div class="meta">${escapeHtml(username)} · ${t}</div><div class="bubble" data-id="${mid}">${textHtml}${imgHtml}</div><div class="reactions" id="react-${mid}" style="display:none;gap:4px;margin-top:4px;"></div></div>`;
+  const hasQuote=replyTo && (replyTo.username || replyTo.text || replyTo.image);
+  const replyHtml=hasQuote ? `<button type="button" class="msg-reply-quote" data-reply-id="${escapeHtml(String(replyTo.id||''))}"><span class="msg-reply-name">${escapeHtml(replyTo.username||'сообщение')}</span><span class="msg-reply-text">${replyTo.text?escapeHtml(replyTo.text):(replyTo.image?'📷 Фото':'сообщение')}</span></button>` : '';
+  d.innerHTML=`${avaEl}<div class="msg-content"><div class="meta">${escapeHtml(username)} · ${t}</div><div class="bubble" data-id="${mid}">${replyHtml}<div class="msg-text">${textHtml}${imgHtml}</div></div><div class="reactions" id="react-${mid}" style="display:none;gap:4px;margin-top:4px;"></div></div>`;
   const avaDom=d.querySelector('.msg-avatar');
    if(avaDom && !system) avaDom.onclick=()=> openViewProfile(username);
 
   const bubble=d.querySelector('.bubble');
+  const quoteEl=d.querySelector('.msg-reply-quote');
+  if(quoteEl) quoteEl.onclick=(e)=>{ e.stopPropagation(); jumpToMessage(quoteEl.dataset.replyId); };
   setupLongPress(bubble, mid, username);
   messagesEl.appendChild(d);
   messagesEl.scrollTop=messagesEl.scrollHeight;
@@ -705,6 +750,7 @@ function connect(){
     if(data.type==='clear_chat'){
       messagesEl.innerHTML='';
       renderedMsgIds.clear();
+      clearReply();
     }
     if(data.type==='user_banned'){
       if(!roomBans.includes(data.username)) roomBans.push(data.username);
@@ -826,12 +872,15 @@ sendChat=function(){
   const text=chatInput.value.trim();
   if(!text && !pendingImage) return;
   if(ws&&ws.readyState===1){
-    ws.send(JSON.stringify({type:'chat', text:text||'', image:pendingImage||null}));
+    const payload={type:'chat', text:text||'', image:pendingImage||null};
+    if(replyTarget) payload.replyTo=replyTarget;
+    ws.send(JSON.stringify(payload));
     sendTyping(false);
     typingSent=false;
   }
   chatInput.value='';
   pendingImage=null;
+  clearReply();
   chatInput.placeholder='Написать сообщение...';
   clearTimeout(typingTimeout);
 };
@@ -851,6 +900,14 @@ function setupLongPress(bubble, messageId, msgUser){
   bubble.addEventListener('contextmenu',(e)=>{
     e.preventDefault();
     openCtxMenu(messageId,msgUser,bubble,e.clientX,e.clientY);
+  });
+
+  // Double click — быстрый ответ (десктоп)
+  bubble.addEventListener('dblclick',(e)=>{
+    if(e.target.closest('.msg-reply-quote')) return;
+    e.preventDefault();
+    const textEl=bubble.querySelector('.msg-text');
+    startReply(messageId,msgUser,textEl?textEl.textContent:'',!!bubble.querySelector('.msg-image'));
   });
 
   // Long press on touch devices
@@ -873,7 +930,7 @@ function openCtxMenu(messageId, msgUser, bubble, x, y){
   ctxMsgId=messageId;
   ctxMsgUser=msgUser;
   ctxBubbleEl=bubble;
-  ctxMsgText=bubble.textContent||'';
+  ctxMsgText=(bubble.querySelector('.msg-text')?.textContent || bubble.textContent || '').trim();
 
   const isOwn=msgUser===me;
   const deleteBtn=ctxMenu.querySelector('[data-action="delete"]');
@@ -950,6 +1007,9 @@ ctxMenu.querySelectorAll('.ctx-action-btn').forEach(btn=>{
   btn.addEventListener('click',(e)=>{
     e.stopPropagation();
     const action=btn.dataset.action;
+    if(action==='reply'){
+      if(ctxMsgId) startReply(ctxMsgId, ctxMsgUser, ctxMsgText, !!ctxBubbleEl?.querySelector('.msg-image'));
+    }
     if(action==='copy'){
       navigator.clipboard.writeText(ctxMsgText).catch(()=>{
         const ta=document.createElement('textarea');

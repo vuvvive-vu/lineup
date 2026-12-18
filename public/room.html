@@ -21,8 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=20250825h"/>
-<link rel="stylesheet" href="/christmas.css"/>
+<link rel="stylesheet" href="/christmas.css?v=20251216f"/>
 <link rel="stylesheet" href="/avatar-crop.css?v=20251216d"/>
+<link rel="stylesheet" href="/chat-reply.css?v=20251218c"/>
 </head>
 <body>
 <header class="topbar">
@@ -49,6 +50,14 @@
       </div>
       <div class="messages" id="messages"></div>
       <div class="typing" id="typing" style="display:none;"></div>
+      <div class="reply-bar" id="replyBar" hidden>
+        <span class="reply-bar-icon" aria-hidden="true">↩</span>
+        <div class="reply-bar-body">
+          <span class="reply-bar-title">Ответ <span class="reply-bar-name" id="replyBarName"></span></span>
+          <span class="reply-bar-text" id="replyBarText"></span>
+        </div>
+        <button type="button" class="reply-bar-cancel" id="replyCancel" aria-label="Отменить ответ" title="Отменить ответ">✕</button>
+      </div>
       <div class="chat-input">
         <button id="photoBtn" class="chat-icon-btn" title="Прикрепить фото">📷</button>
         <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
@@ -244,6 +253,7 @@
     </div>
     <div class="ctx-divider"></div>
     <div class="ctx-actions">
+      <button class="ctx-action-btn" data-action="reply" data-i18n="↩ Ответить">↩ Ответить</button>
       <button class="ctx-action-btn" data-action="copy" data-i18n="📋 Копировать">📋 Копировать</button>
       <button class="ctx-action-btn ctx-delete" data-action="delete" data-i18n="🗑 Удалить">🗑 Удалить</button>
     </div>
@@ -274,6 +284,6 @@
   </div>
 
 <script src="/avatar-crop.js?v=20251216d"></script>
-<script src="/room.js?v=20251216f"></script>
-<script src="/christmas.js"></script>
+<script src="/room.js?v=20251218g"></script>
+<script src="/christmas.js?v=20251216f"></script>
 <script>localStorage.setItem('rave_lang','ru');</script>

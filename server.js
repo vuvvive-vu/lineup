@@ -1264,6 +1264,15 @@ wss.on('connection', async (ws, req) => {
         }
         const chatMsg = { username: ws.username, text, ts: Date.now() };
         if (image) chatMsg.image = image;
+        if (msg.replyTo && typeof msg.replyTo === 'object') {
+          const replyId = String(msg.replyTo.id || '').slice(0, 128);
+          const replyUser = String(msg.replyTo.username || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+          const replyText = String(msg.replyTo.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+          if (replyId && (replyUser || replyText || msg.replyTo.image)) {
+            chatMsg.replyTo = { id: replyId, username: replyUser, text: replyText };
+            if (msg.replyTo.image) chatMsg.replyTo.image = true;
+          }
+        }
         rooms[code].messages.push(chatMsg);
         if (rooms[code].messages.length > 200) rooms[code].messages.shift();
         saveJson(ROOMS_FILE, rooms);
