@@ -17,8 +17,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="togetherly">
 <title>Admin — togetherly</title>
-<link rel="stylesheet" href="/style.css"/>
-<link rel="stylesheet" href="/christmas.css?v=20251218c" />
+<link rel="stylesheet" href="/style.css?v=20251218b"/>
+<link rel="stylesheet" href="/christmas.css?v=20251218d" />
 <style>
 /* ---------- каркас ---------- */
 .admin-wrap{max-width:980px;margin:0 auto;padding:84px 20px 48px;}
@@ -151,7 +151,7 @@
 
 @keyframes sheetUp{from{transform:translateY(28px);opacity:.5;}to{transform:none;opacity:1;}}
 </style>
-<link rel="stylesheet" href="/logout-button.css?v=20251218a" />
+<link rel="stylesheet" href="/logout-button.css?v=20251218b" />
 </head>
 <body>
 <header class="topbar">
@@ -247,7 +247,6 @@
     <div id="pickerCurrent" style="font-size:12px;color:#8a8a8a;margin-bottom:12px;">—</div>
     <button class="badge-opt" data-badge="founder" type="button" onclick="pickBadge('founder')"><span>FOUNDER</span><small>снег ❄</small></button>
     <button class="badge-opt" data-badge="founders_wife" type="button" onclick="pickBadge('founders_wife')" style="border-color:#FFB6D9;"><span>FOUNDER'S WIFE</span><small style="color:#FF8FB9;">лепестки 🌸</small></button>
-    <button class="badge-opt" data-badge="boo" type="button" onclick="pickBadge('boo')" style="border-color:#f28c28;background:linear-gradient(135deg,#3a1b08,#241006);"><span style="color:#ff9d3d;">BOO!</span><small style="color:#ff9d3d;">ведьмы 🧙</small></button>
     <button class="badge-opt" data-badge="" type="button" onclick="pickBadge(null)" style="border-style:dashed;"><span>Снять бейдж</span><small>—</small></button>
     <p style="font-size:11px;color:#5a5a5a;margin-top:10px;line-height:1.4;">К бейджу привязано всё оформление: рамка, свечение, звезда, снежинки.</p>
   </div>
@@ -552,6 +551,6 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape') closeBadgePicker();
 });
 </script>
-<script src="/christmas.js?v=20251218a"></script>
+<script src="/christmas.js?v=20251218b"></script>
 </body>
 </html>

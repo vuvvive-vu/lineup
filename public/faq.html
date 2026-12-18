@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css" />
-<link rel="stylesheet" href="/christmas.css?v=20251218c" />
+<link rel="stylesheet" href="/style.css?v=20251218b" />
+<link rel="stylesheet" href="/christmas.css?v=20251218d" />
 <style>
   .legal-wrap { max-width:780px; margin:0 auto; padding:100px 24px 80px; animation: pageIn .4s ease both; }
   @keyframes pageIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
@@ -65,7 +65,7 @@
   </header>
 
   <div class="legal-wrap">
-    <a href="/" class="back-link" id="backLink">&larr; Назад</a>
+    <a href="/" class="back-link" id="backLink"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-move-left" aria-hidden="true"><path d="m6 8-4 4 4 4"/><path d="M2 12h20"/></svg>Назад</a>
 
     <div class="lang-toggle" id="langToggle">
       <button class="active" data-btn="ru">RU</button>
@@ -256,7 +256,7 @@
       const isEn = btn.dataset.btn === 'en';
       document.body.classList.toggle('lang-en', isEn);
       document.documentElement.lang = isEn ? 'en' : 'ru';
-      backLink.innerHTML = isEn ? '&larr; Back' : '&larr; Назад';
+      backLink.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-move-left" aria-hidden="true"><path d="m6 8-4 4 4 4"/><path d="M2 12h20"/></svg>' + (isEn ? 'Back' : 'Назад');
       document.querySelectorAll('[data-lang]').forEach(el => {
         el.classList.remove('fade');
         void el.offsetWidth;
@@ -264,6 +264,6 @@
       });
     });
   </script>
-<script src="/christmas.js?v=20251218a"></script>
+<script src="/christmas.js?v=20251218b"></script>
 </body>
 </html>
