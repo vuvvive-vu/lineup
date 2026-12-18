@@ -1106,6 +1106,42 @@ html.xmas .emoji-picker-full {
   border-color: rgba(255, 130, 140, .2);
 }
 
+/* выбор площадки: выбранная вкладка — тёплым рубиновым светом с золотой точкой */
+html.xmas .plat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #d8a3ab;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+html.xmas .plat:hover {
+  color: #ffe1e5;
+  border-color: rgba(255, 150, 160, .42);
+  background: rgba(68, 14, 26, .92);
+}
+html.xmas .plat:active { transform: scale(.97); }
+html.xmas .plat.active {
+  background: linear-gradient(180deg, rgba(224, 69, 95, .42) 0%, rgba(140, 22, 46, .55) 100%);
+  border-color: #ff8a98;
+  color: #fff;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 1px rgba(255, 138, 152, .35),
+    0 6px 18px rgba(160, 20, 46, .32),
+    inset 0 1px 0 rgba(255, 210, 218, .18);
+}
+html.xmas .plat.active::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #ffd166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, .22), 0 0 10px rgba(255, 209, 102, .75);
+}
+
 /* светлые акценты исходной темы сохраняем */
 html.xmas .msg.me .bubble { background: #fff; color: #000; border-color: #fff; }
 html.xmas .reaction-pill.mine { background: #fff; color: #000; border-color: #fff; }
