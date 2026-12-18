@@ -39,3 +39,36 @@ html.xmas .btn-ghost.logout-btn:hover {
   border-color: rgba(255, 170, 180, .55);
   color: #fff;
 }
+
+/* Кнопка «Редактировать профиль» (карандаш) в модалке профиля */
+.btn-ghost.edit-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.btn-ghost.edit-icon-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+  pointer-events: none;
+}
+.btn-ghost.edit-icon-btn:hover { transform: scale(1.05); }
+.btn-ghost.edit-icon-btn:active { transform: scale(.95); }
+html.xmas .btn-ghost.edit-icon-btn {
+  border-color: rgba(255, 150, 160, .34);
+  background: rgba(255, 90, 110, .07);
+  color: #ffe1e5;
+}
+html.xmas .btn-ghost.edit-icon-btn:hover {
+  background: rgba(255, 90, 110, .16);
+  border-color: rgba(255, 170, 180, .55);
+  color: #fff;
+}
