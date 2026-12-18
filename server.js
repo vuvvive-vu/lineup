@@ -49,8 +49,12 @@ const JWT_EXPIRES = '30d';
 const BADGE_PRESETS = {
   founder: { label: 'FOUNDER', theme: 'snow', icon: 'crown', glow: true, snow: true },
   founders_wife: { label: "FOUNDER'S WIFE", theme: 'sakura', icon: 'heart', glow: true, petals: true },
+  boo: { label: 'BOO!', theme: 'pumpkin', icon: null, glow: true, witches: true },
 };
 const ALLOWED_BADGES = Object.keys(BADGE_PRESETS);
+
+const BOO_AUTO_UNTIL = new Date(process.env.BOO_AUTO_UNTIL || '2026-11-01T00:00:00Z');
+function isBooAutoActive() { return Date.now() < BOO_AUTO_UNTIL.getTime(); }
 
 const CREATOR_USERNAME = process.env.CREATOR_USERNAME || 'owner';
 let CREATOR_ID = process.env.CREATOR_ID || null;
@@ -88,6 +92,11 @@ function getBadgeState(user) {
   let active = String(user?.active_badge || legacy || '').toLowerCase();
   if (!owned.includes(active)) active = owned[0] || null;
   return { badges: owned, activeBadge: active, badge: active };
+}
+
+function badgeResponse(user) {
+  const state = getBadgeState(user);
+  return { ...state, isCreator: !!state.activeBadge };
 }
 
 function isCreator(userOrUsername) {
@@ -690,7 +699,23 @@ app.get('/api/me', async (req, res) => {
   const user = await parseToken(token);
   if (!user) return res.status(401).json({ error: 'Не авторизован' });
   const isGuest = !user.email;
-  const badge = getBadgeState(user);
+  let badge = getBadgeState(user);
+  let booJustGranted = false;
+  if (!isGuest && isBooAutoActive() && !badge.badges.includes('boo')) {
+    const newBadges = [...badge.badges, 'boo'];
+    const active = badge.activeBadge;
+    try {
+      if (db.isEnabled()) {
+        await db.setUserBadges(user.id, newBadges, active);
+      } else {
+        user.badges = newBadges;
+        user.active_badge = active;
+        user.badge = active;
+      }
+      badge = { badges: newBadges, activeBadge: active, badge: active };
+      booJustGranted = true;
+    } catch (e) { console.error('boo auto-grant error:', e.message); }
+  }
   res.json({
     displayName: user.display_name || user.displayName || user.username,
     username: user.username || null,
@@ -700,6 +725,7 @@ app.get('/api/me', async (req, res) => {
     emailVerified: user.email_verified || false,
     isGuest,
     ...badge,
+    booJustGranted,
     isCreator: !!badge.activeBadge
   });
 });

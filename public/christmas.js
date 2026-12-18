@@ -16,6 +16,7 @@
   /* Демо-режим для показа лендинга без логина: ?preview=1 */
   if (params.get('preview') === '1') {
     const applyPreview = () => {
+      document.getElementById('halloweenNoticeModal')?.classList.remove('show');
       const auth = document.getElementById('authScreen');
       const lobby = document.getElementById('lobby');
       if (auth) auth.style.display = 'none';
@@ -33,7 +34,12 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a, b) => a + Math.random() * (b - a);
 
-  /* Рождественская версия: показываем приветствие с логотипом */
+  /* Рождественская версия: вместо хэллоуинского уведомления — обычное приветствие */
+  const hwModal = document.getElementById('halloweenNoticeModal');
+  if (hwModal) {
+    hwModal.classList.remove('show');
+    hwModal.style.display = 'none';
+  }
   const welcomeM = document.getElementById('welcomeModal');
   if (welcomeM && !sessionStorage.getItem('togetherly_welcomed')) {
     welcomeM.classList.add('show');

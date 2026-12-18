@@ -187,7 +187,7 @@ html.xmas .welcome-icon .xmas-app-icon {
   border-radius: 16px;
   box-shadow: 0 0 0 1px rgba(255, 150, 160, .38), 0 10px 26px rgba(0, 0, 0, .38);
 }
-/* системная антиква для текста приветствия */
+/* без хеллоуинского шрифта — только системная антиква */
 html.xmas .welcome-text,
 html.xmas .welcome-footer,
 html.xmas .welcome-btn { font-family: Georgia, 'Times New Roman', serif; }
@@ -433,6 +433,17 @@ html.xmas .xmas-plain-card a[style*="background:#fff"] {
   z-index: 0;
 }
 
+/* хэллоуинское уведомление в рождественской версии не показываем */
+html.xmas #halloweenNoticeModal { display: none !important; }
+
+/* хэллоуинская атрибутика: ведьмы, летающие персонажи, BOO-модалка */
+html.xmas #globalMilana,
+html.xmas #milanaLayer,
+html.xmas .milana,
+html.xmas .boo-witch,
+html.xmas #booModal,
+html.xmas .halloween-notice-modal,
+html.xmas [data-badge="boo"] { display: none !important; }
 
 /* раздел .xmas-bokeh убран: мягкие пятна-разводы на фоне смотрелись как грязь */
 
@@ -1096,6 +1107,7 @@ html.xmas .side-card,
 html.xmas .code-box,
 html.xmas .link-row,
 html.xmas .profile-ava-large,
+html.xmas .ava-grid button,
 html.xmas .msg-context-menu,
 html.xmas .emoji-picker-full {
   background: rgba(40, 6, 14, .9);
@@ -1251,12 +1263,18 @@ html.xmas .profile-badge-option.active {
   box-shadow: 0 0 12px rgba(224, 69, 95, .28);
 }
 html.xmas .profile-ava-large { border-color: #8a2d3d; }
+html.xmas .ava-grid button:hover { background: rgba(120, 22, 40, .65); border-color: rgba(255, 130, 140, .4); }
+html.xmas .ava-grid button.active { border-color: #ff8fa0; background: #fff; box-shadow: 0 0 0 3px rgba(224, 69, 95, .18); }
+html.xmas .ava-grid button.upload-btn { background: rgba(58, 9, 19, .9); }
+html.xmas .ava-grid button.upload-btn:hover { background: rgba(120, 22, 40, .65); }
 html.xmas .profile-modal textarea:focus { border-color: #e0455f; }
 
 /* админка */
 html.xmas .admin-table th { color: #e0a7af; border-bottom-color: rgba(255, 130, 140, .16); }
 html.xmas .admin-table td { border-bottom-color: rgba(255, 130, 140, .12); }
 html.xmas .pill { background: rgba(96, 18, 33, .55); border-color: rgba(255, 130, 140, .2); }
+html.xmas .admin-plus { background: rgba(58, 9, 19, .9); border-color: rgba(255, 130, 140, .2); color: #e2aab3; }
+html.xmas .admin-plus:hover { background: rgba(120, 22, 40, .6); color: #fff; border-color: rgba(255, 130, 140, .4); }
 html.xmas .badge-picker-card { background: rgba(40, 6, 14, .96); border-color: rgba(255, 130, 140, .22); }
 html.xmas .badge-opt { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .16); }
 html.xmas .badge-opt:hover { background: rgba(96, 18, 33, .6); border-color: rgba(255, 130, 140, .35); }
@@ -1271,3 +1289,21 @@ html.xmas .lang-toggle,
 html.xmas .faq-item code { background: #21060d; }
 html.xmas .lang-toggle button:not(.active):hover { background: rgba(120, 22, 40, .55); }
 
+/* AI-виджет */
+html.xmas #aiPanel { background: linear-gradient(165deg, #3a0813, #23050c); border-color: rgba(255, 130, 140, .24); }
+html.xmas .ai-head { background: linear-gradient(180deg, rgba(78, 12, 24, .95), rgba(45, 7, 15, .95)); border-bottom-color: rgba(255, 130, 140, .18); }
+html.xmas .ai-head-sub { color: #e2aab3; }
+html.xmas .ai-head-actions button { background: rgba(88, 16, 30, .6); border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-head-actions button:hover { background: rgba(120, 22, 40, .7); }
+html.xmas .ai-messages { background: #1c060c; }
+html.xmas .ai-messages::-webkit-scrollbar-thumb { background: rgba(255, 130, 140, .25); }
+html.xmas .ai-bubble.assistant { background: rgba(40, 6, 14, .9); color: #f2d7dc; border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-bubble.typing { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .18); color: #c9919a; }
+html.xmas .ai-card { background: rgba(40, 6, 14, .9); border-color: rgba(255, 130, 140, .2); }
+html.xmas .ai-card-sub { color: #c9919a; }
+html.xmas .ai-input { background: #21060d; border-top-color: rgba(255, 130, 140, .18); }
+html.xmas .ai-input input { background: #1c060c; border-color: rgba(255, 130, 140, .22); }
+html.xmas .ai-input input:focus { background: #2a0812; border-color: #e0455f; }
+html.xmas .ai-input input::placeholder { color: rgba(255, 200, 205, .35); }
+html.xmas #aiFab .aiFab-dot { background: #e0455f; border-color: #23050c; box-shadow: 0 0 10px rgba(224, 69, 95, .6); }
+html.xmas #aiOverlay { background: rgba(14, 2, 6, .6); }

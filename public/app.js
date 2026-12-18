@@ -5,10 +5,29 @@ const navRight = $('#navRight');
 const authError = $('#authError');
 const usernameEl = $('#username');
 
-// intro modal
+// intro modals
+const halloweenNoticeModal = document.getElementById('halloweenNoticeModal');
+const halloweenNoticeContinue = document.getElementById('halloweenNoticeContinue');
 const welcomeModal = document.getElementById('welcomeModal');
 const welcomeContinue = document.getElementById('welcomeContinue');
-if(welcomeModal && !sessionStorage.getItem('togetherly_welcomed')) welcomeModal.classList.add('show');
+function showWelcomeAfterNotice(){
+  if(welcomeModal && !sessionStorage.getItem('togetherly_welcomed')) welcomeModal.classList.add('show');
+}
+if(halloweenNoticeModal && halloweenNoticeContinue){
+  const noticeShown = sessionStorage.getItem('togetherly_halloween_notice');
+  if(!noticeShown){
+    halloweenNoticeModal.classList.add('show');
+    sessionStorage.setItem('togetherly_halloween_notice','1');
+  } else {
+    showWelcomeAfterNotice();
+  }
+  halloweenNoticeContinue.onclick = ()=>{
+    halloweenNoticeModal.classList.remove('show');
+    showWelcomeAfterNotice();
+  };
+} else {
+  showWelcomeAfterNotice();
+}
 if(welcomeModal && welcomeContinue){
   welcomeContinue.onclick = ()=>{
     welcomeModal.classList.remove('show');
@@ -26,7 +45,8 @@ function token(){ return localStorage.getItem('rave_token'); }
 const BADGE_PRESETS_CLIENT = {
   founder: { label: 'FOUNDER', theme: 'snow', icon: 'crown', glow: true, snow: true },
   developer: { label: 'FOUNDER', theme: 'snow', icon: 'crown', glow: true, snow: true }, // legacy alias
-  founders_wife: { label: "FOUNDER'S WIFE", theme: 'sakura', icon: 'heart', glow: true, petals: true }
+  founders_wife: { label: "FOUNDER'S WIFE", theme: 'sakura', icon: 'heart', glow: true, petals: true },
+  boo: { label: 'BOO!', theme: 'pumpkin', icon: null, glow: true, witches: true }
 };
 
 function setToken(t, displayName, username, ava, bio, badgeOrCreator){
@@ -76,6 +96,7 @@ function setBadgeStateLocal(badges, active) {
   setBadgeLocal(active || null);
 }
 function getDisplayName(){ return localStorage.getItem('rave_display') || localStorage.getItem('rave_user') || 'гость'; }
+function getUsername(){ return localStorage.getItem('rave_user') || ''; }
 async function logout(){
   const t = token();
   if(t){
@@ -95,6 +116,7 @@ async function logout(){
 
 let currentAvatar='', currentBio='', currentUsername='', currentDisplayName='';
 function isEn(){ return false; }
+function setLang(en){ localStorage.setItem('rave_lang','ru'); document.documentElement.lang='ru'; }
 const T={
   // Auth
   'Регистрация':'Registration','Вход':'Login','Режим гостя':'Guest mode',
@@ -183,6 +205,7 @@ function applyTranslations(){
     if(T[key]) el.title=isEn()?T[key]:key;
   });
 }
+function toggleLang(){ setLang(!isEn()); location.reload(); }
 
 async function checkAuth(){
   const t = token();
@@ -206,10 +229,19 @@ async function checkAuth(){
       authSuccessEl.style.display='';
     } else {
       showLobby(currentDisplayName, currentAvatar);
+      if(j.booJustGranted && !sessionStorage.getItem('boo_granted_shown')) showBooModal();
     }
   }catch{ showAuth(); }
 }
 
+function showBooModal(){
+  const m=document.getElementById('booModal');
+  if(!m) return;
+  if(document.documentElement.classList.contains('xmas')){ sessionStorage.setItem('boo_granted_shown','1'); return; }
+  m.classList.add('show');
+  const btn=document.getElementById('booContinue');
+  if(btn) btn.onclick=()=>{ m.classList.remove('show'); sessionStorage.setItem('boo_granted_shown','1'); };
+}
 function showAuth(){
   authScreen.style.display='grid';
   lobby.classList.remove('show');
@@ -225,6 +257,10 @@ function showAuth(){
 }
 
 function isPhoto(ava){ return ava && ava.startsWith('data:image/'); }
+function renderAvaBtn(btn, ava){
+  if(isPhoto(ava)){ btn.innerHTML=`<img src="${ava}" alt="ava">`; btn.classList.add('has-photo'); }
+  else { btn.textContent=ava; btn.classList.remove('has-photo'); }
+}
 function renderAvaLargeEl(el, ava){
   if(isPhoto(ava)){ el.innerHTML=`<img src="${ava}" alt="">`; el.classList.add('has-photo'); }
   else { el.textContent=ava; el.classList.remove('has-photo'); }
@@ -245,6 +281,7 @@ function showLobby(displayName, avatar){
   applyTranslations();
 }
 
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 checkAuth();
 
 // --- Auth tabs ---
@@ -397,6 +434,7 @@ if(authBtnEl){
           setToken(j.token,j.displayName||displayName,j.username,j.avatar,j.bio, j.badge || (j.isCreator ? 'founder' : null));
           localStorage.setItem('rave_email', j.email||email);
           showLobby(j.displayName||displayName,currentAvatar);
+          if(j.booJustGranted && !sessionStorage.getItem('boo_granted_shown')) showBooModal();
         }
       } else {
         const r=await fetch('/api/auth/login-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
@@ -427,6 +465,7 @@ if(authBtnEl){
           setToken(j.token,j.displayName||j.username,j.username,j.avatar,j.bio, j.badge || (j.isCreator ? 'founder' : null));
           localStorage.setItem('rave_email', j.email||email);
           showLobby(j.displayName||j.username,currentAvatar);
+          if(j.booJustGranted && !sessionStorage.getItem('boo_granted_shown')) showBooModal();
         }
       }
     }catch(e){ showError(authError,e.message); }
@@ -481,6 +520,7 @@ if(verifyCodeBtn){
       if(window._pendingVerifyEmail) localStorage.setItem('rave_email', window._pendingVerifyEmail);
       window._pendingToken=null;
       showLobby(currentDisplayName||currentUsername,currentAvatar);
+      if(j.booJustGranted && !sessionStorage.getItem('boo_granted_shown')) showBooModal();
     }catch(e){ verifyCodeError.textContent=e.message; verifyCodeError.style.display=''; }
     finally{ verifyCodeBtn.disabled=false; }
   };
@@ -798,10 +838,12 @@ function openProfile(){
 
 function applyBadgeToProfile(avaWrap, crownIcon, badgeEl, badge, isGuest) {
   if (!avaWrap) return;
+  // Новогодняя тема: хэллоуинский бейдж BOO! не показываем и не спавним ведьм
+  if (badge === 'boo' && document.documentElement.classList.contains('xmas')) badge = null;
   const heartIcon = avaWrap.querySelector('.heart-icon');
   const currentBadge = avaWrap.dataset.badge || null;
   // если тот же бейдж и частицы уже есть - не пересоздаём
-  if (currentBadge === badge && badge && (avaWrap.querySelectorAll('.snowflake').length >= 10 || avaWrap.querySelectorAll('.petal').length >= 8)) {
+  if (currentBadge === badge && badge && (avaWrap.querySelectorAll('.snowflake').length >= 10 || avaWrap.querySelectorAll('.petal').length >= 8 || avaWrap.querySelectorAll('.boo-witch').length >= 3)) {
     const cfgEarly = BADGE_PRESETS_CLIENT[badge];
     if (crownIcon) crownIcon.style.display = (cfgEarly && cfgEarly.icon==='crown' ? 'block' : 'none');
     if (heartIcon) heartIcon.style.display = (cfgEarly && cfgEarly.icon==='heart' ? 'block' : 'none');
@@ -809,9 +851,10 @@ function applyBadgeToProfile(avaWrap, crownIcon, badgeEl, badge, isGuest) {
     return;
   }
   // очистить старые бейдж-классы
-  avaWrap.classList.remove('creator-badge', 'badge-developer', 'badge-founders_wife', 'badge-snow');
+  avaWrap.classList.remove('creator-badge', 'badge-developer', 'badge-founders_wife', 'badge-boo', 'badge-snow');
   avaWrap.querySelectorAll('.snowflake').forEach(s => s.remove());
   avaWrap.querySelectorAll('.petal').forEach(s => s.remove());
+  avaWrap.querySelectorAll('.boo-witch').forEach(s => s.remove());
   delete avaWrap.dataset.badge;
   if (crownIcon) crownIcon.style.display = 'none';
   if (heartIcon) heartIcon.style.display = 'none';
@@ -837,8 +880,26 @@ function applyBadgeToProfile(avaWrap, crownIcon, badgeEl, badge, isGuest) {
   }
   if (cfg.snow) createSnowflakes(avaWrap);
   if (cfg.petals) createPetals(avaWrap);
+  if (cfg.witches) createBooWitches(avaWrap);
 }
 
+function createBooWitches(container) {
+  container.querySelectorAll('.boo-witch').forEach(s => s.remove());
+  if (document.documentElement.classList.contains('xmas')) return;
+  [0, 1, 2, 3, 4, 5, 6].forEach((i) => {
+    const witch = document.createElement('img');
+    witch.className = 'boo-witch';
+    witch.src = '/assets/witch.png';
+    witch.alt = '';
+    witch.style.top = `${12 + (i % 4) * 22}%`;
+    witch.style.left = `${i % 2 ? 8 : 78}%`;
+    witch.style.setProperty('--boo-delay', `${i * -1.7}s`);
+    witch.style.setProperty('--boo-size', `${20 + (i % 3) * 5}px`);
+    witch.style.setProperty('--boo-x', `${i % 2 ? 210 : -210}px`);
+    witch.style.setProperty('--boo-y', `${i % 2 ? -34 : 34}px`);
+    container.appendChild(witch);
+  });
+}
 
 function createPetals(container) {
   container.querySelectorAll('.petal').forEach(s => s.remove());
@@ -917,6 +978,12 @@ function buildProfileBadgePickerUI(badges, active){
   const picker=document.getElementById('profileBadgePicker');
   const options=document.getElementById('profileBadgeOptions');
   if(!picker||!options) return;
+  // Новогодняя тема: бейдж BOO! и его ведьмы не предлагаем
+  if(document.documentElement.classList.contains('xmas')){
+    badges = (badges||[]).filter(b => b !== 'boo');
+    if(active === 'boo') active = null;
+    if(window.pendingActiveBadge === 'boo') window.pendingActiveBadge = undefined;
+  }
   const field=document.getElementById('profileBadgeField');
   const curEl=document.getElementById('profileBadgeCurrent');
   picker.style.display=badges.length?'block':'none';
@@ -1060,6 +1127,34 @@ function setupHandleCheck(input, statusEl){
 setupHandleCheck(document.getElementById('regUsername'), document.getElementById('regUsernameStatus'));
 setupHandleCheck(document.getElementById('eUsername'), document.getElementById('eUsernameStatus'));
 
+// milana global - smoother & everywhere empty
+let milanaY=0;
+function spawnGlobalMilana(){
+  // Новогодняя тема: ведьмочек не спавним
+  if(document.documentElement.classList.contains('xmas')) return;
+  const layer=document.getElementById('globalMilana');
+  if(!layer || document.hidden) return;
+  const el=document.createElement('div');
+  el.className='milana';
+  el.innerHTML='<img src="/assets/witch.png" alt="">';
+  milanaY = (milanaY + 29) % 68;
+  const y=12 + milanaY + (Math.random()*4-2);
+  const x= 4 + Math.random()*88;
+  // avoid center where cards are on lobby/auth - shift to sides on those pages
+  const isLobby = lobby && lobby.classList.contains('show');
+  const isAuth = authScreen && authScreen.style.display!=='none';
+  let finalX=x;
+  if((isAuth || isLobby) && x>28 && x<72) finalX = Math.random()<0.5 ? (6+Math.random()*14) : (80+Math.random()*14);
+  el.style.left=finalX+'%';
+  el.style.top=y+'%';
+  el.style.animationDuration=(13 + Math.random()*2)+'s';
+  el.style.width=(24 + Math.random()*10)+'px';
+  el.style.opacity=(0.10 + Math.random()*0.05).toString();
+  layer.appendChild(el);
+  setTimeout(()=> el.remove(), 14500);
+}
+setInterval(spawnGlobalMilana, 1900);
+setTimeout(()=>{ spawnGlobalMilana(); setTimeout(spawnGlobalMilana, 900); setTimeout(spawnGlobalMilana, 1800); }, 500);
 
 // hide topbar on scroll down, show on scroll up
 let lastScrollY=0;
