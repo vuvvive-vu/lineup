@@ -23,7 +23,8 @@
 <link rel="stylesheet" href="/style.css?v=20250825h"/>
 <link rel="stylesheet" href="/christmas.css?v=20251216f"/>
 <link rel="stylesheet" href="/avatar-crop.css?v=20251216d"/>
-<link rel="stylesheet" href="/chat-reply.css?v=20251218c"/>
+<link rel="stylesheet" href="/chat-reply.css?v=20251218d"/>
+<link rel="stylesheet" href="/room-mobile.css?v=20251218b"/>
 </head>
 <body>
 <header class="topbar">
@@ -46,7 +47,12 @@
     <div class="chat">
       <div class="chat-head">
         <h4 data-i18n="Чат">Чат</h4>
-        <span class="online" id="online">0 в комнате</span>
+        <div class="chat-head-right">
+          <span class="online" id="online">0 в комнате</span>
+          <button type="button" class="room-sheet-btn" id="roomSheetBtn" aria-controls="roomSide" aria-expanded="false" title="Код, участники и о комнате">
+            <span class="room-sheet-ico" aria-hidden="true">☰</span><span>Комната</span>
+          </button>
+        </div>
       </div>
       <div class="messages" id="messages"></div>
       <div class="typing" id="typing" style="display:none;"></div>
@@ -66,7 +72,11 @@
       </div>
     </div>
 
-    <div class="side">
+    <div class="side" id="roomSide">
+      <div class="side-sheet-head">
+        <span class="side-sheet-title">Комната</span>
+        <button type="button" class="side-sheet-close" id="sideSheetClose" aria-label="Закрыть">✕</button>
+      </div>
       <div class="side-card">
         <h4 data-i18n="Пригласи друзей">Пригласи друзей</h4>
         <p data-i18n="Скопируй код или ссылку — по ней друзья зайдут прямо в эту комнату.">Скопируй код или ссылку — по ней друзья зайдут прямо в эту комнату.</p>
@@ -102,6 +112,7 @@
     </div>
   </div>
 </div>
+<div class="side-backdrop" id="sideBackdrop" aria-hidden="true"></div>
 
   <!-- PROFILE VIEW MODAL -->
   <div id="profileModal" class="modal-bg">
@@ -284,6 +295,6 @@
   </div>
 
 <script src="/avatar-crop.js?v=20251216d"></script>
-<script src="/room.js?v=20251218g"></script>
+<script src="/room.js?v=20251218h"></script>
 <script src="/christmas.js?v=20251216f"></script>
 <script>localStorage.setItem('rave_lang','ru');</script>

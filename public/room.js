@@ -145,6 +145,39 @@ let currentAvatar=localStorage.getItem('rave_ava')||'😎';
 let currentBio=localStorage.getItem('rave_bio')||'';
 
 let room=null, ws=null, host=null, hostName='';
+
+// --- мобильная шторка «Комната» (код, участники, о комнате) ---
+const roomSide=document.getElementById('roomSide');
+const roomSheetBtn=document.getElementById('roomSheetBtn');
+const sideBackdrop=document.getElementById('sideBackdrop');
+const sideSheetClose=document.getElementById('sideSheetClose');
+function openRoomSheet(){
+  if(!roomSide) return;
+  roomSide.classList.add('open');
+  roomSide.scrollTop=0;
+  if(sideBackdrop) sideBackdrop.classList.add('show');
+  if(roomSheetBtn) roomSheetBtn.setAttribute('aria-expanded','true');
+  document.body.classList.add('room-sheet-open');
+}
+function closeRoomSheet(){
+  if(!roomSide) return;
+  roomSide.classList.remove('open');
+  if(sideBackdrop) sideBackdrop.classList.remove('show');
+  if(roomSheetBtn) roomSheetBtn.setAttribute('aria-expanded','false');
+  document.body.classList.remove('room-sheet-open');
+}
+if(roomSheetBtn) roomSheetBtn.addEventListener('click',()=>{
+  if(roomSide && roomSide.classList.contains('open')) closeRoomSheet();
+  else openRoomSheet();
+});
+if(sideSheetClose) sideSheetClose.addEventListener('click',closeRoomSheet);
+if(sideBackdrop) sideBackdrop.addEventListener('click',closeRoomSheet);
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape' && roomSide && roomSide.classList.contains('open')) closeRoomSheet();
+});
+window.addEventListener('resize',()=>{
+  if(window.innerWidth>860 && roomSide && roomSide.classList.contains('open')) closeRoomSheet();
+});
 let roomBans=[];
 let roomBanNames={};
 let iframe=null;

@@ -155,11 +155,3 @@ html.xmas .msg.reply-flash .bubble { animation-name: replyFlashXmas; }
   .reply-bar-icon { width: 24px; height: 24px; font-size: 12px; }
   .reply-bar-text { font-size: 11.5px; }
 }
-
-/* поле ввода умеет сжиматься, чтобы кнопка «Отправить» не уезжала за край */
-.chat-input input { min-width: 0; }
-
-/* на узких экранах чат не должен сжиматься сильнее из-за панели ответа */
-@media (max-width: 860px) {
-  .room-bottom > .chat { min-height: 420px; }
-}

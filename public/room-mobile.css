@@ -1,0 +1,180 @@
+/* ============================================================
+   Мобильная комната (≤860px):
+   чат занимает весь экран под плеером, а код/участники/о комнате
+   живут в выдвижной шторке «Комната» — её можно листать пальцем.
+   На ПК ничего не меняется: .side остаётся правой колонкой.
+   ============================================================ */
+
+.chat-head-right { display: flex; align-items: center; gap: 10px; }
+.room-sheet-btn { display: none; }
+.side-sheet-head { display: none; }
+.side-backdrop { display: none; }
+
+@media (max-width: 860px) {
+  /* поле ввода умеет сжиматься, чтобы «Отправить» не уезжала за край */
+  .chat-input input { min-width: 0; }
+
+  /* кнопка «Комната» в шапке чата */
+  .chat-head-right { gap: 8px; }
+  .room-sheet-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px 6px 9px;
+    border-radius: 999px;
+    border: 1px solid #2a2a2a;
+    background: #161616;
+    color: #ededed;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .room-sheet-btn:active { transform: scale(.96); }
+  .room-sheet-ico { font-size: 12px; opacity: .8; }
+
+  /* чат — во всю оставшуюся высоту, шторка вынесена из потока */
+  .room-bottom {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .room-bottom > .chat {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    border-right: none;
+  }
+
+  /* ---- шторка «Комната» ---- */
+  .side {
+    --side-bg: #150508;
+    --side-head-bg: #150508;
+    --side-border: #2a2a2a;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    max-height: 82dvh;
+    padding: 0 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--side-bg);
+    border-left: none;
+    border-top: 1px solid var(--side-border);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -14px 44px rgba(0, 0, 0, .6);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    transform: translateY(105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.22, .8, .24, 1), visibility .3s;
+    will-change: transform;
+  }
+  .side.open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .side-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 16px 14px 10px 16px;
+    background: var(--side-head-bg);
+    border-bottom: 1px solid var(--side-border);
+  }
+  /* «ручка» шторки */
+  .side-sheet-head::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+  }
+  .side-sheet-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f2f2f2;
+    padding-top: 4px;
+  }
+  .side-sheet-close {
+    width: 30px;
+    height: 30px;
+    margin-top: 3px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #2e2e2e;
+    border-radius: 999px;
+    background: #1e1e1e;
+    color: #cfcfcf;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .side-sheet-close:active { transform: scale(.94); }
+
+  .side-card { flex-shrink: 0; }
+
+  /* затемнение под шторкой */
+  .side-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(0, 0, 0, .58);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .side-backdrop.show { opacity: 1; pointer-events: auto; }
+  body.room-sheet-open { overflow: hidden; }
+
+  /* ---- рождественская палитра шторки ---- */
+  html.xmas .side {
+    --side-bg: #1c0610;
+    --side-head-bg: #240912;
+    --side-border: rgba(255, 130, 140, .22);
+    background: linear-gradient(180deg, #260913 0%, #19050c 100%);
+    border-top-color: rgba(255, 130, 140, .3);
+  }
+  html.xmas .side-sheet-head {
+    background: var(--side-head-bg);
+    border-bottom-color: rgba(255, 130, 140, .16);
+  }
+  html.xmas .side-sheet-head::before { background: rgba(255, 180, 190, .3); }
+  html.xmas .side-sheet-title { color: #fff; }
+  html.xmas .side-sheet-close {
+    background: rgba(88, 16, 30, .55);
+    border-color: rgba(255, 130, 140, .28);
+    color: #ffe1e5;
+  }
+  html.xmas .room-sheet-btn {
+    background: rgba(60, 12, 24, .8);
+    border-color: rgba(255, 130, 140, .3);
+    color: #ffe1e5;
+  }
+  html.xmas .room-sheet-btn:active { background: rgba(120, 22, 40, .7); }
+}
