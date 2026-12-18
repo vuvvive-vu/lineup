@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Комната с телефона — togetherly</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(90% 60% at 50% -10%, rgba(255, 74, 94, .28), transparent 62%),
+      linear-gradient(180deg, #2b060d 0%, #160709 100%);
+    font-family: Inter, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #e3aeb6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .cap {
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #d59aa3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .cap b { color: #fff; font-weight: 700; }
+  .phone {
+    width: 390px;
+    height: min(844px, calc(100vh - 58px));
+    border-radius: 40px;
+    border: 1px solid rgba(255, 130, 140, .28);
+    box-shadow: 0 26px 80px rgba(0, 0, 0, .62), 0 0 0 9px #1b0710;
+    overflow: hidden;
+    background: #2b060d;
+    flex-shrink: 0;
+  }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+  <div class="cap"><b>Комната с телефона</b> · 390 px</div>
+  <div class="phone"><iframe id="roomFrame" title="Комната с телефона"></iframe></div>
+  <script>
+    // демо-вход хоста (Аня) для локального превью комнаты
+    localStorage.setItem('rave_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im14c3M5bW52YjVnNnFhIiwiaWF0IjoxNzk3NTg1OTU4LCJleHAiOjE4MDAxNzc5NTh9.lhciA900CBKxM1peLOdvaWVMTK_I5whcOr1lJ2-Xy8I');
+    localStorage.setItem('rave_user', 'anya');
+    localStorage.setItem('rave_display', 'Аня');
+    localStorage.setItem('rave_lang', 'ru');
+    sessionStorage.setItem('togetherly_welcomed', '1');
+    document.getElementById('roomFrame').src = '/room.html?code=302411';
+  </script>
+</body>
+</html>

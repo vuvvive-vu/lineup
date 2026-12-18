@@ -151,8 +151,15 @@ const roomSide=document.getElementById('roomSide');
 const roomSheetBtn=document.getElementById('roomSheetBtn');
 const sideBackdrop=document.getElementById('sideBackdrop');
 const sideSheetClose=document.getElementById('sideSheetClose');
+function resetRoomSheetDrag(){
+  if(!roomSide) return;
+  roomSide.classList.remove('dragging');
+  roomSide.style.transform='';
+  if(sideBackdrop) sideBackdrop.style.removeProperty('opacity');
+}
 function openRoomSheet(){
   if(!roomSide) return;
+  resetRoomSheetDrag();
   roomSide.classList.add('open');
   roomSide.scrollTop=0;
   if(sideBackdrop) sideBackdrop.classList.add('show');
@@ -161,6 +168,7 @@ function openRoomSheet(){
 }
 function closeRoomSheet(){
   if(!roomSide) return;
+  resetRoomSheetDrag();
   roomSide.classList.remove('open');
   if(sideBackdrop) sideBackdrop.classList.remove('show');
   if(roomSheetBtn) roomSheetBtn.setAttribute('aria-expanded','false');
@@ -178,6 +186,148 @@ document.addEventListener('keydown',(e)=>{
 window.addEventListener('resize',()=>{
   if(window.innerWidth>860 && roomSide && roomSide.classList.contains('open')) closeRoomSheet();
 });
+
+// --- шторка «Комната»: потянуть вниз, чтобы закрыть (телефон + мышь для превью) ---
+(function(){
+  if(!roomSide) return;
+  let drag=null, draggedAt=0;
+  function begin(x,y){
+    if(!roomSide.classList.contains('open')) return false;
+    if(roomSide.scrollTop>0) return false;
+    drag={x,y,dy:0,active:false,t0:Date.now()};
+    return true;
+  }
+  function move(x,y,ev){
+    if(!drag) return false;
+    const dy=y-drag.y, dx=x-drag.x;
+    if(!drag.active){
+      if(Math.abs(dy)<6 && Math.abs(dx)<6) return false;
+      // тянем только вниз и только когда список прокручен в самый верх
+      if(dy<=0 || Math.abs(dx)>Math.abs(dy) || roomSide.scrollTop>0){ drag=null; return false; }
+      drag.active=true;
+      roomSide.classList.add('dragging');
+    }
+    if(ev && ev.cancelable) ev.preventDefault();
+    const h=roomSide.offsetHeight||1;
+    let d=dy;
+    if(d>h) d=h+(d-h)*0.15;
+    drag.dy=d;
+    roomSide.style.transform=`translateY(${d.toFixed(1)}px)`;
+    if(sideBackdrop){
+      const op=Math.max(0, 1 - d/Math.max(140, h*0.55));
+      sideBackdrop.style.opacity=String(op);
+    }
+    return true;
+  }
+  function finish(){
+    if(!drag) return;
+    const st=drag; drag=null;
+    if(!st.active) return;
+    draggedAt=Date.now();
+    const h=roomSide.offsetHeight||1;
+    const velocity=st.dy/Math.max(1, Date.now()-st.t0); // px/мс
+    const shouldClose=st.dy > Math.min(180, h*0.28) || (st.dy > 36 && velocity > 0.45);
+    resetRoomSheetDrag();
+    if(shouldClose) closeRoomSheet();
+  }
+  function cancel(){
+    if(!drag) return;
+    const wasActive=drag.active;
+    drag=null;
+    if(wasActive) resetRoomSheetDrag();
+  }
+  // касания (мобильные браузеры)
+  roomSide.addEventListener('touchstart',(e)=>{
+    if(e.touches.length!==1) { cancel(); return; }
+    begin(e.touches[0].clientX, e.touches[0].clientY);
+  },{passive:true});
+  roomSide.addEventListener('touchmove',(e)=>{
+    if(!drag) return;
+    if(e.touches.length!==1){ cancel(); return; }
+    move(e.touches[0].clientX, e.touches[0].clientY, e);
+  },{passive:false});
+  roomSide.addEventListener('touchend',finish,{passive:true});
+  roomSide.addEventListener('touchcancel',cancel,{passive:true});
+  // мышь — чтобы жест можно было проверить в окне-превью на ПК
+  roomSide.addEventListener('mousedown',(e)=>{
+    if(e.button!==0) return;
+    if(begin(e.clientX, e.clientY)) e.preventDefault();
+  });
+  window.addEventListener('mousemove',(e)=>{
+    if(!drag) return;
+    if(move(e.clientX, e.clientY, e)) e.preventDefault();
+  });
+  window.addEventListener('mouseup',finish);
+  // после перетаскивания не даём случайному клику открыть профиль/нажать кнопку
+  roomSide.addEventListener('click',(e)=>{
+    if(Date.now()-draggedAt<350){ e.stopPropagation(); e.preventDefault(); }
+  },true);
+})();
+
+// --- экранная клавиатура на телефоне: чат остаётся в видимой области ---
+(function(){
+  const root=document.documentElement;
+  const mq=window.matchMedia('(max-width: 860px)');
+  let fullH=0, lastVh=-1, lastKbd=null;
+  function isEditable(el){
+    if(!el) return false;
+    const tag=el.tagName;
+    return tag==='INPUT' || tag==='TEXTAREA' || el.isContentEditable;
+  }
+  function visibleHeight(){
+    const vv=window.visualViewport;
+    return Math.round(vv ? vv.height : window.innerHeight);
+  }
+  function syncRoomViewport(){
+    if(!mq.matches){
+      root.classList.remove('room-kbd-open');
+      root.style.removeProperty('--room-vh');
+      fullH=0; lastVh=-1; lastKbd=null;
+      return;
+    }
+    const vh=visibleHeight();
+    if(!fullH || vh>fullH) fullH=vh;
+    const kbd=isEditable(document.activeElement) && vh < fullH - 130;
+    if(kbd && window.visualViewport && window.visualViewport.offsetTop){
+      window.scrollTo(0,0);
+    }
+    if(vh!==lastVh){
+      root.style.setProperty('--room-vh', vh+'px');
+      lastVh=vh;
+    }
+    if(kbd!==lastKbd){
+      root.classList.toggle('room-kbd-open', kbd);
+      lastKbd=kbd;
+    }
+  }
+  let rafId=0;
+  function scheduleSync(){
+    if(rafId) return;
+    rafId=requestAnimationFrame(()=>{ rafId=0; syncRoomViewport(); });
+  }
+  window.addEventListener('resize',scheduleSync);
+  window.addEventListener('orientationchange',()=>{
+    fullH=0;
+    setTimeout(syncRoomViewport,120);
+    setTimeout(syncRoomViewport,400);
+  });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',scheduleSync);
+    window.visualViewport.addEventListener('scroll',scheduleSync);
+  }
+  document.addEventListener('focusin',()=>{
+    scheduleSync();
+    setTimeout(syncRoomViewport,120);
+    setTimeout(syncRoomViewport,380);
+  });
+  document.addEventListener('focusout',()=>{
+    setTimeout(syncRoomViewport,80);
+    setTimeout(syncRoomViewport,380);
+  });
+  if(mq.addEventListener) mq.addEventListener('change',syncRoomViewport);
+  else if(mq.addListener) mq.addListener(syncRoomViewport);
+  syncRoomViewport();
+})();
 let roomBans=[];
 let roomBanNames={};
 let iframe=null;
@@ -324,6 +474,14 @@ function avatarHtml(ava, size){
 function renderParticipants(users,h){
   host=h||host;
   users = [...new Map(users.map(u=>[typeof u==='string'?u:u.username, u])).values()];
+  // хост с короной всегда первый в списке, остальные — в порядке входа
+  users.sort((a,b)=>{
+    const ak=typeof a==='string'?a:a.username;
+    const bk=typeof b==='string'?b:b.username;
+    if(ak===host && bk!==host) return -1;
+    if(bk===host && ak!==host) return 1;
+    return 0;
+  });
   // if usersDetailed provided, build map
   // users may be array of strings or objects; handled in caller
   const hostUser = users.find(x => (typeof x==='string' ? x : x.username) === host);
@@ -349,8 +507,8 @@ function renderParticipants(users,h){
     const avaHtml = isPhotoAva(ava) ? `<img src="${ava}" style="width:100%;height:100%;object-fit:cover;display:block;">` : escapeHtml(letterForRoom(display));
     const avaStyle = isPhotoAva(ava) ? 'padding:0;overflow:hidden;' : `background:${avatarBgRoom(display)};color:#fff;`;
     const isGuestUser = !uname || String(uname).startsWith('guest:');
-    const handleHtml = isGuestUser ? '' : `<span style="font-size:11px;color:#9a9a9a;">@${escapeHtml(uname)}</span>`;
-    d.innerHTML=`<div class="ava" style="${avaStyle}">${avaHtml}</div><div class="name" style="display:flex;flex-direction:column;line-height:1.2;"><span>${escapeHtml(display)}</span>${handleHtml}</div>${banBtn}${isHost?'<span class="crown">👑</span>':''}`;
+    const handleHtml = isGuestUser ? '' : `<span style="font-size:11px;color:#9a9a9a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@${escapeHtml(uname)}</span>`;
+    d.innerHTML=`<div class="ava" style="${avaStyle}">${avaHtml}</div><div class="name" style="display:flex;flex-direction:column;line-height:1.2;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(display)}</span>${handleHtml}</div>${banBtn}${isHost?'<span class="crown">👑</span>':''}`;
     if(canBan){
       const btn=d.querySelector('.ban-btn');
       btn.onclick=(e)=>{ e.stopPropagation(); if(confirm('Забанить '+display+'?')){ ws.send(JSON.stringify({type:'ban',username:uname,displayName:display})); } };

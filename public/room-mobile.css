@@ -5,6 +5,11 @@
    На ПК ничего не меняется: .side остаётся правой колонкой.
    ============================================================ */
 
+/* ---- участники: одинаковая ширина/высота строк, без подписи «ты» ---- */
+.participant { width: 100%; box-sizing: border-box; }
+.participant.me .name::after { content: none; }
+.participant .name { min-width: 0; }
+
 .chat-head-right { display: flex; align-items: center; gap: 10px; }
 .room-sheet-btn { display: none; }
 .side-sheet-head { display: none; }
@@ -38,6 +43,38 @@
   .room-sheet-ico { font-size: 12px; opacity: .8; }
 
   /* чат — во всю оставшуюся высоту, шторка вынесена из потока */
+  /* высота следует за видимой областью (visualViewport), чтобы поле ввода
+     не пряталось под экранной клавиатурой */
+  .room-layout {
+    height: calc(var(--room-vh, 100dvh) - 58px);
+  }
+  html.xmas .room-layout {
+    height: var(--room-vh, 100dvh);
+  }
+  /* при открытой клавиатуре шапка и плеер сворачиваются, отдавая всё место чату */
+  html.room-kbd-open .topbar,
+  html.xmas.room-kbd-open .topbar {
+    display: none;
+  }
+  html.xmas.room-kbd-open .xmas-garland {
+    opacity: 0;
+    visibility: hidden;
+  }
+  html.room-kbd-open .room-layout,
+  html.xmas.room-kbd-open .room-layout {
+    margin-top: 0;
+    padding-top: 0;
+    height: var(--room-vh, 100dvh);
+  }
+  html.room-kbd-open .player-wrap,
+  html.xmas.room-kbd-open .player-wrap {
+    flex: 0 0 0;
+    height: 0;
+    padding: 0;
+    border-bottom-width: 0;
+    overflow: hidden;
+  }
+  html.room-kbd-open .messages { min-height: 0; }
   .room-bottom {
     display: flex;
     flex-direction: column;
@@ -49,6 +86,8 @@
     min-width: 0;
     border-right: none;
   }
+  .chat-input,
+  .reply-bar { flex-shrink: 0; }
 
   /* ---- шторка «Комната» ---- */
   .side {
@@ -85,6 +124,12 @@
     transform: translateY(0);
     visibility: visible;
     pointer-events: auto;
+  }
+  .side.dragging {
+    transition: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing;
   }
 
   .side-sheet-head {
@@ -152,6 +197,10 @@
   .side-backdrop.show { opacity: 1; pointer-events: auto; }
   body.room-sheet-open { overflow: hidden; }
 
+  /* шапка комнаты: логотип и профиль ниже, ближе к плееру; плеер шире */
+  html.xmas .topbar { padding-top: 56px; }
+  html.xmas .player-wrap { padding-top: 6px; padding-bottom: 10px; }
+
   /* ---- рождественская палитра шторки ---- */
   html.xmas .side {
     --side-bg: #1c0610;
@@ -177,4 +226,10 @@
     color: #ffe1e5;
   }
   html.xmas .room-sheet-btn:active { background: rgba(120, 22, 40, .7); }
+}
+
+/* на телефонах шапка компактнее, а плеер — почти во всю ширину */
+@media (max-width: 560px) {
+  html.xmas .topbar { padding-top: 40px; }
+  html.xmas .player-wrap { padding-left: 10px; padding-right: 10px; }
 }
